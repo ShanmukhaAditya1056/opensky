@@ -10,6 +10,7 @@ const { Guard } = require("../app/controls/guard");
 const size = { width: 720, height: 450 };
 const bounds = { x: 0, y: 0, width: 1440, height: 900 };
 const pictures = new Map();
+let decodes = 0;
 function nativeImage(bitmap, { width, height }) {
   return {
     isEmpty: () => !bitmap.length,
@@ -32,7 +33,10 @@ function loadReview() {
   const load = createRequire(filename);
   const electron = {
     nativeImage: {
-      createFromDataURL: (url) => nativeImage(pictures.get(url), size),
+      createFromDataURL: (url) => {
+        decodes++;
+        return nativeImage(pictures.get(url), size);
+      },
     },
   };
   const module = { exports: {} };
@@ -53,6 +57,31 @@ function loadReview() {
   return module.exports;
 }
 const { patchMatches, leftText, movement } = loadReview();
+
+test("a picture is decoded once while it's compared, and not kept afterwards", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const review = loadReview();
+  const names = ["first", "second", "third", "fourth"];
+  for (const name of names)
+    pictures.set(name, Buffer.alloc(size.width * size.height * 4));
+  t.after(() => names.forEach((name) => pictures.delete(name)));
+  const click = { action: "click", x: 500, y: 500 };
+  const compare = (a, b) => {
+    const before = decodes;
+    assert(review.patchMatches(a, b, click));
+    assert(review.patchMatches(a, b, { action: "wait" }));
+    return decodes - before;
+  };
+  assert.equal(compare("first", "second"), 2);
+  assert.equal(compare("first", "third"), 1);
+  assert.equal(compare("second", "third"), 0);
+  // Only the last three stay, so a long request can't collect them.
+  assert.equal(compare("third", "fourth"), 1);
+  assert.equal(compare("first", "fourth"), 1);
+  // Nothing on the screen stays in memory once the checks are over.
+  t.mock.timers.tick(2000);
+  assert.equal(compare("first", "fourth"), 2);
+});
 
 // Places are in the units of the screen, as the system reports them.
 const box = (x, y, width, height) => ({ x, y, width, height });
