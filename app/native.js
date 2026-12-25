@@ -104,7 +104,9 @@ function quartz() {
           emit(e);
         }
     },
-    scroll: (dy) => emit(wheel(null, 0, 1, -dy)),
+    // The second wheel is the sideways one. There, positive is to the left.
+    scroll: (dy = 0, dx) =>
+      emit(dx ? wheel(null, 0, 2, 0, "int32_t", -dx) : wheel(null, 0, 1, -dy)),
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);
@@ -399,7 +401,9 @@ function windows() {
       if (send(size, events, 40) !== size)
         throw Error("Windows blocked input to this window.");
     },
-    scroll: (dy) => mouse(2048, 0, 0, -dy >>> 0, 0),
+    // MOUSEEVENTF_HWHEEL or MOUSEEVENTF_WHEEL
+    scroll: (dy = 0, dx) =>
+      dx ? mouse(4096, 0, 0, dx >>> 0, 0) : mouse(2048, 0, 0, -dy >>> 0, 0),
     key: (code, down) => key(code, down),
     type(value) {
       for (let i = 0; i < value.length; i++)

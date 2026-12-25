@@ -58,17 +58,19 @@ function shortcut(text, platform) {
   );
   if (arrow) return press(arrow[1]);
   const scroll =
-    /^scroll (up|down)(?: (a (?:little(?: bit)?|bit)(?: more)?|more|again|\d+))?$/.exec(
+    /^scroll (up|down|left|right)(?: (a (?:little(?: bit)?|bit)(?: more)?|more|again|\d+))?$/.exec(
       text,
     );
   if (scroll) {
     const [, direction, amount] = scroll;
-    const dy = amount?.startsWith("a ")
+    const size = amount?.startsWith("a ")
       ? 200
       : !amount || amount === "more" || amount === "again"
         ? 600
         : Number(amount);
-    return { action: "scroll", dy: direction === "up" ? -dy : dy };
+    const axis = direction === "up" || direction === "down" ? "dy" : "dx";
+    const back = direction === "up" || direction === "left";
+    return { action: "scroll", [axis]: back ? -size : size };
   }
   if (/^(?:right|double)[ -]click$/.test(text))
     return {

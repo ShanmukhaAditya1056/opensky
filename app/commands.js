@@ -269,12 +269,17 @@ class LocalCommands {
             input.trim(),
           )))
     )
-      return { action: "scroll", dy: previous.direction * 200 };
+      return { action: "scroll", [previous.axis]: previous.direction * 200 };
     return local(input, language);
   }
   completed(step) {
-    if (step.action === "scroll" && step.dy)
-      this.previous = { at: this.now(), direction: Math.sign(step.dy) };
+    const axis = step.dx ? "dx" : "dy";
+    if (step.action === "scroll" && step[axis])
+      this.previous = {
+        at: this.now(),
+        axis,
+        direction: Math.sign(step[axis]),
+      };
   }
 }
 const actions = [
@@ -329,6 +334,13 @@ const tool = {
               maximum: 3000,
               description:
                 "Scroll by an integer from -3000 to 3000. Positive scrolls down. In a small list, use less than its height so nothing is skipped.",
+            },
+            dx: {
+              type: "integer",
+              minimum: -3000,
+              maximum: 3000,
+              description:
+                "Scroll sideways instead. Positive scrolls right. Give dy or dx, never both.",
             },
             seconds: {
               type: "number",
@@ -389,6 +401,7 @@ const repeats = (before, now) =>
       step.ref === old.ref &&
       step.text === old.text &&
       step.dy === old.dy &&
+      step.dx === old.dx &&
       Math.abs((step.x ?? 0) - (old.x ?? 0)) <= 25 &&
       Math.abs((step.y ?? 0) - (old.y ?? 0)) <= 25
     );
@@ -484,11 +497,21 @@ function validate(steps) {
       if (!chordOnly.test(s.text))
         throw new UnsupportedCommand("Unsupported shortcut", shortcutHint);
     }
-    if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))
-      throw new InvalidPlan(
-        "Invalid scroll amount",
-        "Give dy as a whole number from -3000 to 3000.",
-      );
+    if (a === "scroll") {
+      // One axis at a time. A model can fill the other with nothing.
+      if (s.dx === null || (s.dx === 0 && s.dy !== undefined)) delete s.dx;
+      else if (s.dx !== undefined && !s.dy) delete s.dy;
+      const amounts = [s.dy, s.dx].filter((v) => v !== undefined);
+      if (
+        amounts.length !== 1 ||
+        !Number.isInteger(amounts[0]) ||
+        Math.abs(amounts[0]) > 3000
+      )
+        throw new InvalidPlan(
+          "Invalid scroll amount",
+          "Give dy or dx as a whole number from -3000 to 3000, not both.",
+        );
+    }
     if (
       a === "record" &&
       (!Number.isInteger(s.seconds) || s.seconds < 1 || s.seconds > 15)

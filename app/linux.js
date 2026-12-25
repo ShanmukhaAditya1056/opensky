@@ -425,11 +425,17 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
           button === "right" ? "3" : "1",
         ]);
     },
-    async scroll(dy) {
+    async scroll(dy, dx) {
       supported();
-      if (!dy) return;
-      const steps = scrollSteps(dy);
-      if (hypr) await exec("wlrctl", ["pointer", "scroll", String(steps), "0"]);
+      if (!(dx || dy)) return;
+      const steps = scrollSteps(dx || dy);
+      if (hypr)
+        await exec("wlrctl", [
+          "pointer",
+          "scroll",
+          String(dx ? 0 : steps),
+          String(dx ? steps : 0),
+        ]);
       else
         await exec("xdotool", [
           "click",
@@ -438,7 +444,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
           String(Math.abs(steps)),
           "--delay",
           "12",
-          dy > 0 ? "5" : "4",
+          dx ? (dx > 0 ? "7" : "6") : dy > 0 ? "5" : "4",
         ]);
     },
     async press(value, signal, expected) {

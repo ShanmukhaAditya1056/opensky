@@ -76,18 +76,19 @@ class WorkflowLesson {
           return command;
         break;
       }
-      case "scroll":
+      case "scroll": {
+        const amount = step.dx || step.dy;
+        const [back, on] = step.dx ? ["left", "right"] : ["up", "down"];
         if (
           step.x == null &&
           step.y == null &&
-          Number.isInteger(step.dy) &&
-          step.dy &&
-          Math.abs(step.dy) <= 3000
+          Number.isInteger(amount) &&
+          amount &&
+          Math.abs(amount) <= 3000
         )
-          return (
-            (step.dy < 0 ? "scroll up " : "scroll down ") + Math.abs(step.dy)
-          );
+          return `scroll ${amount < 0 ? back : on} ${Math.abs(amount)}`;
         break;
+      }
       case "wait":
         return "wait";
     }

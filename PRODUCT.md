@@ -129,7 +129,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 | `open` | Opens an app or one of five folders | Only names on [the list](app/commands.js). Nothing else can be started |
 | `move` | Points the mouse somewhere, for menus that open on hover | Inside the shared screen |
 | `click`, `double_click`, `right_click` | Clicks | Inside the shared screen |
-| `scroll` | Scrolls up or down | An integer from −3,000 to 3,000. Positive scrolls down. An invalid amount stops the whole batch before the first action. |
+| `scroll` | Scrolls up, down, left or right | An integer from −3,000 to 3,000, on one axis at a time. Positive scrolls down or right. An invalid amount stops the whole batch before the first action. |
 | `press` | Presses keys, such as Command + C | Only keys on a fixed list |
 | `type` | Types text | 5,000 characters |
 | `label`, `box`, `line` | Points something out to you | They never click |
@@ -475,7 +475,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | For | Try |
 | --- | --- |
 | Apps and folders | `open calculator`, `open browser`, `open downloads` |
-| Moving around | `scroll down`, `a little more`, `scroll to the top`, `switch apps` |
+| Moving around | `scroll down`, `scroll right`, `a little more`, `scroll to the top`, `switch apps` |
 | Browsers | `new tab`, `next tab`, `find on page`, `zoom in`, `go back` |
 | Text | `select all`, `copy selection`, `bold the selection`, `type Hello` |
 | Clicking | `click`, `double click`, `right click`, where your mouse is |

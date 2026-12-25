@@ -44,11 +44,11 @@ const quote = (text) =>
 const pointer = (a) => a === "move" || a.includes("click") || a === "scroll";
 
 // Only the fields the runner uses for this action, already validated.
-function describe({ action, x, y, dy, text }) {
+function describe({ action, x, y, dy, dx, text }) {
   return [
     action.replaceAll("_", " "),
     pointer(action) && x != null && `at ${x / 10}% across, ${y / 10}% down`,
-    action === "scroll" && `by ${dy}`,
+    action === "scroll" && (dx ? `sideways by ${dx}` : `by ${dy}`),
     ["type", "press", "open", "label"].includes(action) && quote(text),
   ]
     .filter(Boolean)

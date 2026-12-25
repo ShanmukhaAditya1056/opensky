@@ -21,8 +21,9 @@ test(
         return {
           func: (signature, ...rest) =>
             /\bCGEventPost\(/.test(signature)
-              ? // kCGScrollWheelEventPointDeltaAxis1
-                (place, event) => sent.push(Number(read(event, 96)))
+              ? // kCGScrollWheelEventPointDeltaAxis1 and Axis2
+                (place, event) =>
+                  sent.push([96, 97].map((n) => Number(read(event, n))))
               : lib.func(signature, ...rest),
         };
       },
@@ -30,9 +31,14 @@ test(
     try {
       const driver = require("../app/native");
       for (const dy of [120, -120, 1, 600, -3000, 3000]) driver.scroll(dy);
+      for (const dx of [120, -600]) driver.scroll(undefined, dx);
     } finally {
       require.cache[id].exports = real;
     }
-    assert.deepEqual(sent, [-120, 120, -1, -600, 3000, -3000]);
+    assert.deepEqual(sent, [
+      ...[-120, 120, -1, -600, 3000, -3000].map((v) => [v, 0]),
+      [0, -120],
+      [0, 600],
+    ]);
   },
 );

@@ -18,7 +18,34 @@ const still = 2; // This many pieces that stayed are where a pane ends.
 // `mouse` is where the person's own rests, if that isn't where Opensky scrolled.
 const cursor = { left: 12, right: 24, above: 16, below: 28 };
 
-function scrollMoved(a, b, { x, y, dy, mouse }) {
+// Sideways is the same search, on the pictures turned on their side.
+function turn(picture) {
+  if (!picture) return picture;
+  const { width, height, bytes } = picture;
+  if (bytes.length !== width * height * 4) return null;
+  const from = new Uint32Array(Uint8Array.from(bytes).buffer);
+  const to = new Uint32Array(from.length);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) to[x * height + y] = from[y * width + x];
+  return { width: height, height: width, bytes: new Uint8Array(to.buffer) };
+}
+const turnedCursor = {
+  left: cursor.above,
+  right: cursor.below,
+  above: cursor.left,
+  below: cursor.right,
+};
+function scrollMoved(a, b, at) {
+  if (!at.dx) return shifted(a, b, at, cursor);
+  const flip = (point) => point && { x: point.y, y: point.x };
+  return shifted(
+    turn(a),
+    turn(b),
+    { ...flip(at), dy: at.dx, mouse: flip(at.mouse) },
+    turnedCursor,
+  );
+}
+function shifted(a, b, { x, y, dy, mouse }, cursor) {
   if (!a || !b || !(x >= 0 && y >= 0 && x <= 1000 && y <= 1000) || !dy)
     return false;
   const { width, height } = a;

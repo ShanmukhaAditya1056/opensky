@@ -730,8 +730,12 @@ class Desktop:
                 self.notify("NotifyPointerButton", "(oa{sv}iu)", button, state)
 
     def scroll(self, message):
+        # Axis 0 is up and down, 1 is sideways.
         self.notify(
-            "NotifyPointerAxisDiscrete", "(oa{sv}ui)", 0, int(message["steps"])
+            "NotifyPointerAxisDiscrete",
+            "(oa{sv}ui)",
+            1 if message.get("axis") else 0,
+            int(message["steps"]),
         )
 
     def key(self, code, state, position=False):
