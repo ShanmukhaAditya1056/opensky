@@ -84,3 +84,29 @@ test("the renderer uses the monitor pixel offset for the label and pointer at 15
   listeners.mark({ ...step, action: "label", text: "Unscaled" });
   assert.equal(elements[2].style.left, (790 * 1707) / 1000 + "px");
 });
+
+test("a box rings its target 9 outside, and stays on the screen", () => {
+  const listeners = {},
+    elements = [];
+  const create = () => ({ style: {}, append() {}, setAttribute() {} });
+  const document = {
+    documentElement: { classList: { add() {} } },
+    body: { append: (el) => elements.push(el) },
+    createElement: create,
+    createElementNS: create,
+  };
+  runInNewContext(readFileSync(require.resolve("../app/overlay.js"), "utf8"), {
+    navigator: { platform: "MacIntel" },
+    document,
+    innerWidth: 1000,
+    innerHeight: 1000,
+    sky: { on: (event, fn) => (listeners[event] = fn) },
+  });
+  listeners.mark({ action: "box", x: 100, y: 200, w: 50, h: 20 });
+  listeners.mark({ action: "box", x: 0, y: 0, w: 1000, h: 1000 });
+  const boxes = elements.map((el) => ({ ...el.style }));
+  assert.deepEqual(boxes, [
+    { left: "91px", top: "191px", width: "68px", height: "38px" },
+    { left: "4px", top: "4px", width: "992px", height: "992px" },
+  ]);
+});

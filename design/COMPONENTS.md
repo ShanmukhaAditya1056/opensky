@@ -312,3 +312,5 @@ A Mac and Windows have one real pointer. When a button can’t be pressed direct
 `.ring` · see `bar-reply`, `practice-2`
 
 A 3 px `sky` outline with a soft glow, 9 outside the target. For “look here” while a reply is open. Shrinks onto the target once, then stays still.
+
+**In the app.** `app/overlay.js` and `app/label.css`. It’s the mark for an area, and for a button you name.

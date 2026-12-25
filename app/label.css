@@ -67,12 +67,25 @@
   stroke-linejoin: round;
   stroke-width: 8;
 }
+/* The highlight ring. It shrinks onto its target once, then stays still. */
 .box {
-  border: 3px solid var(--color-accent);
-  border-radius: var(--radius-control);
+  animation: ring var(--motion-arrive) var(--ease-out);
+  border: 3px solid var(--color-sky);
+  border-radius: var(--radius-card);
   box-shadow:
-    0 0 0 2px var(--color-primary),
-    0 0 24px var(--color-glow);
+    0 0 0 5px color-mix(in srgb, var(--color-sky) 20%, transparent),
+    0 0 30px color-mix(in srgb, var(--color-sky) 53%, transparent);
+}
+@keyframes ring {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    animation: none;
+  }
 }
 /* A level line is thinner than its stroke. */
 .line svg {

@@ -402,7 +402,8 @@ test("pointing by name looks past the first 64 Mac controls and needs a complete
   ax.win.AXChildren[0].AXTitle = "Close";
   assert.equal(await guard.point("point to Save"), true);
   assert.equal(marks.length, 1);
-  assert.equal(marks[0].y, 708);
+  assert.equal(marks[0].action, "box");
+  assert.equal(Math.round(marks[0].y + marks[0].h / 2), 708);
   // Even if the only label we saw was Save, the last node was never visited.
   while (ax.win.AXChildren.length < 257) ax.add({ AXRole: "AXStaticText" });
   assert.equal(await guard.point("point to Save"), false);

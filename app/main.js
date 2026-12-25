@@ -2221,13 +2221,13 @@ function coverScreen() {
   // Between displays with another scale, Windows sizes a window for the old one.
   if (windows && multiple()) overlay.setBounds(bounds);
 }
-function mark(s, center) {
+function mark(s) {
   if (!overlay || overlay.isDestroyed()) return;
   coverScreen();
   marks.show();
   if (windows && s.action === "label") {
     const bounds = monitorPixels(shared());
-    sendMark(s, center ?? gridPoint(bounds, s), bounds);
+    sendMark(s, gridPoint(bounds, s), bounds);
   } else sendMark(s);
   clearTimeout(clearMarks);
   clearTimeout(pointerTimer);

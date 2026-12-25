@@ -761,7 +761,7 @@ Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?�
 | Mark | For |
 | --- | --- |
 | Pointer with a label | One button or place |
-| Box | An area, such as a few rows |
+| Ring | A button you name, or an area such as a few rows |
 | Underline | A word or a number |
 
 If you name a button exactly, Opensky looks for it on your computer first. It can look beyond the short list it uses for numbers. If the search can’t finish or there isn’t exactly one match, your AI can help locate it.
@@ -1257,7 +1257,7 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 | On Windows, the private AI runs on the processor only. With two processor cores, an answer takes about 70 seconds, or 30 with a smaller picture | [Your AI](#your-ai) |
 | On Windows and Linux, the ChatGPT connector arrives on a new computer and starts. Signing in with it needs a try there | [Your AI](#your-ai) |
 | The tile you drag into System Settings stays at the bottom of the screen. It should follow the window | [Permissions](#permissions) |
-| The cursor and highlight ring from the design aren’t built. The pointer mark does both jobs | [Pointing things out](#pointing-things-out) |
+| The cursor doesn’t glide to what Opensky points out. It shows the ring or the pointer mark | [Pointing things out](#pointing-things-out) |
 | Numbers, and finding a button by its name, don’t work on Wayland | [Numbers](#numbers) |
 | Opensky sees just one display at a time, and needs a new picture for a window on another one. GNOME shares the display picked in its dialog. Hyprland needs a single one | [Seeing the screen](#seeing-the-screen) |
 
