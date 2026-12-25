@@ -30,7 +30,8 @@
     "browser": "افتح المتصفح",
     "listening": "أستمع",
     "working": "جارٍ التنفيذ",
-    "done": "تم"
+    "done": "تم",
+    "stop": ["توقف", "قف"]
   },
   "az": {
     "down": "Aşağı sürüşdür",
@@ -93,7 +94,8 @@
     "browser": ["Öffne den Browser", "Browser öffnen"],
     "listening": "Hört zu",
     "working": "In Arbeit",
-    "done": "Erledigt"
+    "done": "Erledigt",
+    "stop": ["Stopp", "Hör auf"]
   },
   "el": {
     "down": ["Κάνε κύλιση προς τα κάτω", "Κύλιση προς τα κάτω"],
@@ -102,7 +104,8 @@
     "browser": "Άνοιξε το πρόγραμμα περιήγησης",
     "listening": "Ακούω",
     "working": "Επεξεργασία",
-    "done": "Έτοιμο"
+    "done": "Έτοιμο",
+    "stop": "Σταμάτα"
   },
   "en": {
     "down": "Scroll down",
@@ -111,7 +114,8 @@
     "browser": "Open browser",
     "listening": "Listening",
     "working": "Working",
-    "done": "Done"
+    "done": "Done",
+    "stop": ["Stop", "Stop listening"]
   },
   "es": {
     "down": [
@@ -134,7 +138,8 @@
     "browser": "Abre el navegador",
     "listening": "Escuchando",
     "working": "En curso",
-    "done": "Listo"
+    "done": "Listo",
+    "stop": ["Para", "Detente"]
   },
   "et": {
     "down": "Keri alla",
@@ -187,7 +192,8 @@
     "browser": "Ouvre le navigateur",
     "listening": "À l’écoute",
     "working": "En cours",
-    "done": "Terminé"
+    "done": "Terminé",
+    "stop": ["Arrête", "Arrêtez"]
   },
   "gu": {
     "down": "નીચે સ્ક્રોલ કરો",
@@ -214,7 +220,8 @@
     "browser": "פתח את הדפדפן",
     "listening": "מקשיב",
     "working": "בביצוע",
-    "done": "בוצע"
+    "done": "בוצע",
+    "stop": "עצור"
   },
   "hi": {
     "down": ["नीचे स्क्रॉल करो", "नीचे स्क्रॉल करें", "नीचे स्क्रोल करो"],
@@ -223,7 +230,8 @@
     "browser": ["ब्राउज़र खोलो", "ब्राउजर खोलो", "ब्राउज़र खोलें"],
     "listening": "सुन रहा हूँ",
     "working": "काम जारी है",
-    "done": "हो गया"
+    "done": "हो गया",
+    "stop": ["रुको", "रुक जाओ"]
   },
   "hr": {
     "down": "Pomakni se dolje",
@@ -250,7 +258,8 @@
     "browser": ["Buka peramban", "Buka browser"],
     "listening": "Mendengarkan",
     "working": "Memproses",
-    "done": "Selesai"
+    "done": "Selesai",
+    "stop": "Berhenti"
   },
   "ig": {
     "down": "Pịgharịa gaa na ala",
@@ -268,7 +277,8 @@
     "browser": "Apri il browser",
     "listening": "In ascolto",
     "working": "In corso",
-    "done": "Fatto"
+    "done": "Fatto",
+    "stop": ["Fermati", "Basta"]
   },
   "ja": {
     "down": ["下にスクロール", "下にスクロールして", "下へスクロールして"],
@@ -277,7 +287,8 @@
     "browser": ["ブラウザを開いて", "ブラウザーを開いて"],
     "listening": "聞き取り中",
     "working": "処理中",
-    "done": "完了"
+    "done": "完了",
+    "stop": ["ストップ", "止めて", "やめて"]
   },
   "kk": {
     "down": "Төмен айналдыр",
@@ -304,7 +315,8 @@
     "browser": ["브라우저 열어 줘", "브라우저 열어줘"],
     "listening": "듣는 중",
     "working": "작업 중",
-    "done": "완료"
+    "done": "완료",
+    "stop": ["중지", "듣기 중지"]
   },
   "lt": {
     "down": "Slink žemyn",
@@ -358,7 +370,8 @@
     "browser": "Buka pelayar",
     "listening": "Mendengar",
     "working": "Memproses",
-    "done": "Selesai"
+    "done": "Selesai",
+    "stop": "Berhenti"
   },
   "nb": {
     "down": ["Rull ned", "Bla ned"],
@@ -367,7 +380,8 @@
     "browser": "Åpne nettleseren",
     "listening": "Lytter",
     "working": "Jobber",
-    "done": "Ferdig"
+    "done": "Ferdig",
+    "stop": "Stopp"
   },
   "ne": {
     "down": "तल स्क्रोल गर्नुहोस्",
@@ -403,7 +417,8 @@
     "browser": "Otwórz przeglądarkę",
     "listening": "Słucham",
     "working": "Pracuję",
-    "done": "Gotowe"
+    "done": "Gotowe",
+    "stop": "Przestań"
   },
   "pt": {
     "down": ["Role para baixo", "Rola para baixo", "Desloca para baixo"],
@@ -412,7 +427,8 @@
     "browser": ["Abra o navegador", "Abre o navegador"],
     "listening": "A ouvir",
     "working": "A processar",
-    "done": "Concluído"
+    "done": "Concluído",
+    "stop": "Pare"
   },
   "pt-BR": {
     "down": ["Role para baixo", "Rola para baixo"],
@@ -421,7 +437,8 @@
     "browser": ["Abra o navegador", "Abre o navegador"],
     "listening": "Ouvindo",
     "working": "Processando",
-    "done": "Pronto"
+    "done": "Pronto",
+    "stop": "Pare"
   },
   "ro": {
     "down": "Derulează în jos",
@@ -430,7 +447,8 @@
     "browser": "Deschide browserul",
     "listening": "Ascult",
     "working": "Lucrez",
-    "done": "Gata"
+    "done": "Gata",
+    "stop": "Oprește"
   },
   "ru": {
     "down": ["Прокрути вниз", "Прокрути страницу вниз", "Листай вниз"],
@@ -439,7 +457,8 @@
     "browser": "Открой браузер",
     "listening": "Слушаю",
     "working": "Выполняю",
-    "done": "Готово"
+    "done": "Готово",
+    "stop": ["Стоп", "Остановись"]
   },
   "sk": {
     "down": "Posuň stránku nadol",
@@ -493,7 +512,8 @@
     "browser": "Öppna webbläsaren",
     "listening": "Lyssnar",
     "working": "Arbetar",
-    "done": "Klart"
+    "done": "Klart",
+    "stop": "Stopp"
   },
   "sw": {
     "down": ["Sogeza chini", "Sogeza ukurasa chini"],
@@ -529,7 +549,8 @@
     "browser": "เปิดเบราว์เซอร์",
     "listening": "กำลังฟัง",
     "working": "กำลังทำงาน",
-    "done": "เสร็จแล้ว"
+    "done": "เสร็จแล้ว",
+    "stop": "หยุด"
   },
   "tr": {
     "down": ["Aşağı kaydır", "Aşağıya kaydır"],
@@ -538,7 +559,8 @@
     "browser": "Tarayıcıyı aç",
     "listening": "Dinliyor",
     "working": "Çalışıyor",
-    "done": "Tamamlandı"
+    "done": "Tamamlandı",
+    "stop": "Dur"
   },
   "uk": {
     "down": ["Прокрути вниз", "Прокрути сторінку вниз"],
@@ -547,7 +569,8 @@
     "browser": "Відкрий браузер",
     "listening": "Слухаю",
     "working": "Виконую",
-    "done": "Готово"
+    "done": "Готово",
+    "stop": ["Стоп", "Зупинись"]
   },
   "ur": {
     "down": ["نیچے اسکرول کرو", "نیچے سکرول کریں"],
@@ -574,7 +597,8 @@
     "browser": "Mở trình duyệt",
     "listening": "Đang nghe",
     "working": "Đang xử lý",
-    "done": "Xong"
+    "done": "Xong",
+    "stop": "Dừng lại"
   },
   "xh": {
     "down": "Skrolela ezantsi",
@@ -626,7 +650,8 @@
     "browser": ["打开浏览器", "打開瀏覽器"],
     "listening": "正在聆听",
     "working": "正在处理",
-    "done": "完成"
+    "done": "完成",
+    "stop": ["停止", "停止聆听", "停止聆聽"]
   },
   "zh-Hant": {
     "down": ["向下捲動", "向下滾動", "往下捲動"],

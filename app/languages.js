@@ -88,10 +88,16 @@ function normalize(text) {
   );
 }
 // Match only the whole command. Keep every character inside the words.
+// Every language counts, whatever is chosen: stopping by mistake costs little.
+const heard = (text) =>
+  sentence(text.normalize("NFC").toLowerCase()).replace(/^¡/u, "");
+const stops = new Set(
+  Object.values(phrases)
+    .flatMap((row) => row.stop ?? [])
+    .map(heard),
+);
 function spokenStop(text) {
-  return /^(?:stop(?: listening)?|停止(?:聆[听聽])?|(?:듣기 )?중지)$/u.test(
-    sentence(text.normalize("NFC").toLowerCase()),
-  );
+  return stops.has(heard(text));
 }
 // Never fuzzy-match a transcript or treat a fragment of a request as an action.
 // Keep the phrasebook limited to scroll and opening two known applications.

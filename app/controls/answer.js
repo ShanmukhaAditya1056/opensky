@@ -2,6 +2,7 @@
 // text on this computer, even when a live model was listening before.
 const { Speech } = require("../speech");
 const { measureAudio } = require("../wave");
+const { spokenStop } = require("../languages");
 
 const bare = (text) =>
   String(text)
@@ -10,13 +11,14 @@ const bare = (text) =>
     .replace(/[’']/g, "")
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
-const refusals = ["no", "cancel", "stop", "dont", "no thanks", "dont do it"];
+const refusals = ["no", "cancel", "dont", "no thanks", "dont do it"];
 
 // “Allow” counts only as the whole sentence. Saying no is easier on purpose.
 function spokenAnswer(text, { yes, no }) {
   const said = bare(text);
   if (!said) return null;
-  if ([bare(no), ...refusals].includes(said)) return false;
+  if (spokenStop(String(text)) || [bare(no), ...refusals].includes(said))
+    return false;
   return said === bare(yes) || said === "allow" ? true : null;
 }
 

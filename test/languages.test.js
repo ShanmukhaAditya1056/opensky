@@ -8,6 +8,7 @@ const {
   languageInstructions,
   languageCode,
   whisperLanguage,
+  spokenStop,
 } = require("../app/languages");
 const phrases = require("../app/phrases.json");
 const { defaults, saveConfig } = require("../app/providers");
@@ -293,4 +294,23 @@ test("translated READMEs keep installation, provider and support details current
       );
     }
   }
+});
+
+test("stop is heard in other languages, only as the whole sentence", () => {
+  for (const [id, row] of Object.entries(phrases))
+    for (const text of [row.stop ?? []].flat()) {
+      assert.ok(spokenStop(text.normalize("NFD") + "."), id + " " + text);
+      assert.ok(!spokenStop(text + " video"), id + " " + text);
+    }
+  for (const text of [
+    "Stopp!",
+    "¡Para!",
+    "Arrête.",
+    "Стоп",
+    "توقف",
+    "ストップ。",
+  ])
+    assert.ok(spokenStop(text), text);
+  for (const text of ["Stop the video", "Para qué", "s\u0640top", ""])
+    assert.ok(!spokenStop(text), text);
 });
