@@ -708,14 +708,13 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | Send, post or share | Yes | Yes |
 | Move or rename | Yes | Yes |
 | Record the screen | Yes | Yes |
-| Close a window, tab or app | Yes | Yes |
 | Install something or accept terms | Yes | Yes |
 | **Pay, order or book** | Yes | No, use a click or the keys |
 | **Delete** | Yes | No, use a click or the keys |
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
 
-**How it decides.** Opensky looks at the name of the button, in 15 languages, at the app in front and at the key. It knows “Place your order” and “Don’t Save” in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that.
+**How it decides.** Opensky looks at the name of the button, in 15 languages, at the app in front and at the key. It knows “Place your order” and “Don’t Save” in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. After a key that closes a window, tab or app, nothing more is sent until the AI has seen the new screen.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -742,7 +741,6 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **ASK-10** | After “Allow”, Opensky checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Opensky forward, so it first gives the keyboard back to the app you were in. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
-| **ASK-13** | Closing a window, tab or app with a key or a **Close** button asks first. Nothing more is sent after a closing key until the AI has seen the new screen, also with **Never**. A button Opensky can’t read, or one not named “Close”, isn’t recognized. |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 
@@ -758,7 +756,6 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 <td align="center" width="33%"><img src="design/screens/ask-pay.jpg" width="280" alt="Pay"><br>Pay<br><code>ask-pay</code></td>
 <td align="center" width="33%"><img src="design/screens/ask-delete.jpg" width="280" alt="Delete"><br>Delete<br><code>ask-delete</code></td>
 <td align="center" width="33%"><img src="design/screens/ask-record.jpg" width="280" alt="Record"><br>Record<br><code>ask-record</code></td>
-<td align="center" width="33%"><img src="design/screens/ask-close.jpg" width="280" alt="Close"><br>Close<br><code>ask-close</code></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/ask-cancelled.jpg" width="280" alt="Cancelled by accident"><br>Cancelled by accident<br><code>ask-cancelled</code></td>

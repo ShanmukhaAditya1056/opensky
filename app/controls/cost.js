@@ -3,16 +3,7 @@
 // pays, sends or deletes, and that only ever adds a question. It can't remove one.
 const declared = ["pay", "delete", "run", "send", "move", "agree"];
 // The first match wins, so the most expensive reading is the one we ask about.
-const order = [
-  "pay",
-  "delete",
-  "run",
-  "send",
-  "record",
-  "move",
-  "agree",
-  "close",
-];
+const order = ["pay", "delete", "run", "send", "record", "move", "agree"];
 const effects = ["none", ...declared];
 
 // Words on buttons. Latin words need a boundary, so “Bookmarks” isn’t “Book”.
@@ -196,11 +187,6 @@ const editing =
 const commands =
   /^(?:primary|ctrl|alt|shift)(?:\+(?:primary|ctrl|alt|shift))?\+(?:tab|left|right|up|down|home|end|pageup|pagedown|[a-z0-9,./=[\]-])$/i;
 
-// The whole name of the button that closes a window or a tab, as the languages
-// Opensky ships call it. “Close menu” is something else.
-const closeButton =
-  /^(?:close(?: (?:tab|window))?|닫기|[탭창] 닫기|关闭(?:窗口|标签页)?|關閉(?:視窗|分頁)?)(?: \([^)]*\))?$/iu;
-
 // Whether a key closes a window, a tab or an app. The window underneath then
 // has the keyboard, so the same key again would close that one too.
 function closes(step, platform = process.platform) {
@@ -226,9 +212,6 @@ function key(step, app, platform) {
   if (chord === "enter" || chord === "space") return submits(step, app);
   if (chord === "shift+enter") return null;
   if (/\+enter$/.test(chord)) return "send";
-  // Alt+F4 is left to the stricter "unknown" below.
-  if (closes(step, platform) && !chord.split("+").includes("alt"))
-    return "close";
   if (/(?:^|\+)(?:delete|backspace)$/.test(chord)) {
     if (chord === "backspace") return null;
     if (
@@ -281,7 +264,6 @@ function cost(step, { item: target, app, platform = process.platform } = {}) {
     if (kind) found.push(kind);
     // Nothing on this computer or in the request says what this click does.
     else if (!item && step.effect !== "none") found.push("unknown");
-    if (closeButton.test(item?.name)) found.push("close");
   }
   if (action === "press") found.push(key(step, app, platform));
   if (action === "type" && /[\r\n]/.test(step.text))
