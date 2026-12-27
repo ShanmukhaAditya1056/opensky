@@ -142,7 +142,7 @@ Order: the fix if something is off, Stop if busy, then Ask Opensky, Start listen
 
 | Property | Value |
 | --- | --- |
-| Size | 720 by 596, fixed. On a smaller screen it scales down, 80% at most |
+| Size | 720 by 596, fixed. On a smaller screen, or with very large text, it scales down just enough to fit |
 | Corner | `window` |
 | Heading | 72 from the left, 92 from the bottom. Screens with a card put it at the top, 56 down |
 | Buttons | Back at the bottom left. Quiet link, then the main button, at the bottom right |

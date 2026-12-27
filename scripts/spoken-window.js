@@ -457,6 +457,22 @@ async function verify() {
       await person.click(middle());
     },
   );
+  // The bar has the keyboard now, so one key is enough to go on.
+  await scenario("carrying on with Enter after that", {}, async () => {
+    thinks = 2500;
+    await listen();
+    await thinking();
+    await until(() => bar.isVisible(), "the bar with Stop");
+    await wait(300);
+    await person.click(middle());
+    await until(() => ended.length, "the pause");
+    assert.equal(ended.pop().kind, "paused");
+    thinks = 900;
+    await wait(500);
+    log("presses Enter");
+    if (linux) xdotool("key", "Return");
+    else driver.press("enter");
+  });
   // What the AI saw changes once while it's thinking, and nobody did that.
   const tint = async () => {
     thinks = 1200;

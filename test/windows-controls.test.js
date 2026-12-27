@@ -888,6 +888,25 @@ test(
   },
 );
 
+// On a slow computer the first look at an app took longer than an answer may,
+// because Windows only then loaded what reads apps.
+test(
+  "Windows has loaded what reads apps once the real helper is ready",
+  { skip: process.platform !== "win32", timeout: 30000 },
+  async (t) => {
+    let child;
+    const adapter = createKeys((...args) => (child = spawn(...args)));
+    t.after(() => adapter.dispose());
+    assert.equal(await adapter.warm(), true);
+    const { stdout } = spawnSync(
+      "tasklist",
+      ["/m", "UIAutomationCore.dll", "/fi", "PID eq " + child.pid, "/nh"],
+      { encoding: "utf8", timeout: 15_000 },
+    );
+    assert.match(stdout, new RegExp("\\b" + child.pid + "\\b"));
+  },
+);
+
 test(
   "Windows Stop releases the real keyboard helper during and after warmup",
   { skip: process.platform !== "win32", timeout: 30000 },

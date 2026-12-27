@@ -177,7 +177,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 
 | Rule | What must stay true |
 | --- | --- |
-| **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. |
+| **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. The whole window fits on the screen, also with very large text. |
 | **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
@@ -370,7 +370,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | Listening | It opens, or you press the microphone | You stop talking or start typing |
 | Working | It’s doing what you asked | It’s done, has a question or is stopped |
 | Asking | The next step could cost you something | You answer, or 24 seconds pass |
-| Paused | You typed, or opened the bar, while it worked | **Carry on** or Stop. To ask for something else, type it or open the bar again |
+| Paused | You typed, or opened the bar, while it worked | **Carry on** or Stop. <kbd>Enter</kbd> in the empty bar carries on too. To ask for something else, type it or open the bar again |
 | Recording | You asked it to record the screen | Time’s up or Stop |
 | Done | It worked and there’s nothing to add | 2 seconds later |
 | Reply | There’s an answer to read | You ask something else or choose **Close** to clear the finished reply and hide the bar |
@@ -385,8 +385,9 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | **BAR-4** | It stays visible while your words become text. It hides for a screen capture or a click below it, then comes back, even if you interrupt with a new request. The bar returns without taking the keyboard while a local vision model studies a picture. For other foreground pictures and close-ups it comes back if the model is still thinking after 600 ms. It hides again before another picture or an action. A click back in the bar pauses the task. Opensky still checks the target against the original picture. If you hid the bar, it stays hidden. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
-| **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. They get a reply without its formatting marks. Holding Enter to send a typed request submits it once. Only a fresh press can start or stop listening. |
+| **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. They get a reply without its formatting marks. Holding Enter to send a typed request submits it once. Only a fresh press can start or stop listening, or carry on after a pause. Whichever pause it is, your shortcut and then <kbd>Enter</kbd> carry on, as long as nothing is typed in the bar and it stayed open. |
 | **BAR-8** | The bar, the pointer and questions stay above other windows, also above a full-screen one and the taskbar. |
+| **BAR-9** | If the bar has the keyboard, you can type as soon as Opensky listens, pauses or is done, without clicking first. The first key counts, also with an input method, such as those for Korean, Japanese and Chinese. |
 
 ### Screens
 
@@ -647,7 +648,7 @@ When checking whether a window fits on the shared screen, or when it uses one wi
 
 If the app can say whether a checkbox is ticked, Opensky checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Opensky stops and offers **Look again**. That only looks and takes no steps. What you say next is a new request. On Windows, Opensky can use the helper that’s already running to check the control again without waiting for another copy to start.
 
-The Windows helper that checks where keys go stays ready between requests. **Stop** or quitting Opensky closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds. After three consecutive startup failures across the Windows UI Automation helpers, Opensky stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
+The Windows helper that checks where keys go stays ready between requests. It loads what it needs from Windows while it starts, so the first request doesn’t have to wait for that. **Stop** or quitting Opensky closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds. After three consecutive startup failures across the Windows UI Automation helpers, Opensky stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
 
 On a Mac, the part of Opensky that checks where keys go starts when the bar opens. Its first start after you turn on the Mac can be slow. If the first answer doesn’t come in time, Opensky asks once more, so the first request doesn’t pause for that reason.
 
@@ -777,7 +778,7 @@ You never have to fight Opensky for your computer.
 | Press **Stop**, or <kbd>Esc</kbd> | Stops everything: the task, the microphone and sharing |
 | Press <kbd>Esc</kbd> again within a second | Hides the bar |
 | Type in another app | Voice can keep working on Mac and Windows when Opensky can tell the windows apart. A conflicting step pauses |
-| Open the bar while it works | Pauses. **Carry on** continues |
+| Open the bar while it works | Pauses. **Carry on** or <kbd>Enter</kbd> continues |
 | Click the bar while it only listens, or while you speak | Nothing. It gives the keyboard back when you speak or when your request starts, unless you typed in it |
 | Move your mouse | Nothing. On Linux it waits for the mouse to rest before a click or a scroll, and pauses if you move it during one |
 | Choose **Stop** in the menu bar or tray | The same as Stop, even when the bar is hidden |

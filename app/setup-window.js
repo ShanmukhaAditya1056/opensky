@@ -144,14 +144,12 @@ class Setup {
     }
     this.start = wanted;
     const { workArea } = screen.getPrimaryDisplay();
-    // On a small screen it shrinks, to 80% at most.
-    const scale = Math.max(
-      0.8,
-      Math.min(
-        1,
-        workArea.width / (size.width + 32),
-        workArea.height / (size.height + 32),
-      ),
+    // On a small screen, or with very large text, it shrinks until all of it
+    // fits. The button that goes on is at the bottom.
+    const scale = Math.min(
+      1,
+      workArea.width / (size.width + 32),
+      workArea.height / (size.height + 32),
     );
     const width = Math.round(size.width * scale);
     const height = Math.round(size.height * scale);

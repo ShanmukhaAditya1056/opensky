@@ -53,7 +53,10 @@ function loadBar(options = {}) {
       },
       getContext: () => ({ measureText: (t) => ({ width: t.length * 7 }) }),
       focus() {
-        sandbox.document.activeElement = this;
+        if (!this.hidden) sandbox.document.activeElement = this;
+      },
+      closest(selector) {
+        return selector === "[hidden]" && this.hidden ? this : null;
       },
       async play() {
         await options.play?.(this.srcObject);
@@ -189,6 +192,11 @@ function loadBar(options = {}) {
     fire: (type) => windowEvents[type](),
     key: (event) => sandbox.document.onkeydown(event),
     submit: () => get("command").onsubmit({ preventDefault() {} }),
+    // What a key or an input method puts into the field.
+    type(value) {
+      get("prompt").value = value;
+      get("prompt").oninput();
+    },
   };
 }
 
@@ -340,8 +348,6 @@ for (const [id, name] of [
     await enter(true);
     assert.equal(processors.length, 1);
     assert.deepEqual(sent, [["command", "scroll down"]]);
-    await enter(false);
-    assert.deepEqual(sent.at(-1), ["stop"]);
   });
 
 test("Enter repeat handling leaves composition, editing and Stop alone", () => {
@@ -1321,18 +1327,18 @@ test("the bar takes a new request after someone took over", async () => {
     const bar = loadBar();
     await bar.ui("end", { kind: "paused", text: "Paused. You took over." });
     assert.equal(bar.get("carry").hidden, false);
-    assert.equal(bar.get("prompt").hidden, true);
+    assert.equal(bar.get("bar").classList.contains("unseen"), true);
     return bar;
   };
   // Opening it again.
   const opened = await pause();
   await opened.ui("opened");
   assert.equal(opened.get("carry").hidden, true);
-  assert.equal(opened.get("prompt").hidden, false);
+  assert.equal(opened.get("bar").classList.contains("unseen"), false);
   // Typing. The first letter counts, and nothing has to be stopped.
   const typed = await pause();
   typed.key({ key: "h", target: {}, preventDefault() {} });
-  assert.equal(typed.get("prompt").hidden, false);
+  assert.equal(typed.get("bar").classList.contains("unseen"), false);
   assert.equal(typed.get("prompt").value, "h");
   assert.deepEqual(typed.sent, []);
   // With the microphone still on, typing turns it off, as it does while
@@ -1345,6 +1351,161 @@ test("the bar takes a new request after someone took over", async () => {
   heard.key({ key: "h", target: {}, preventDefault() {} });
   assert.equal(heard.get("prompt").value, "h");
   assert.deepEqual(heard.sent, [["stop"]]);
+});
+
+// An input method such as Korean only works in a field that has the keyboard.
+// Without one, the first key arrives as a Latin letter.
+test("the field has the keyboard before the first key, also while it can't be seen", async (t) => {
+  const { get, ui, sent, submit, type, active } = loadBar();
+  t.after(() => ui("reset"));
+  const field = get("prompt");
+  const ready = () => ({
+    keyboard: !field.hidden && active() === field,
+    seen: !get("bar").classList.contains("unseen"),
+  });
+  // Pressing the microphone hides it, and with it the keyboard's place.
+  get("go").focus();
+  await submit();
+  assert.equal(get("go").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: false });
+  sent.length = 0;
+  type("ㅇ");
+  assert.equal(get("wave").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: true });
+  assert.equal(field.value, "ㅇ");
+  assert.deepEqual(sent, [["stop"], ["warm"]]);
+  type("안");
+  assert.deepEqual(sent, [["stop"], ["warm"], ["warm"]]);
+
+  // Words that were heard are a request. A key can't change them.
+  field.value = "";
+  await submit();
+  await ui("partial", "open");
+  assert.equal(field.hidden, true);
+  await ui("reset");
+
+  // After a pause it's the same, and there's nothing to stop.
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
+  assert.deepEqual(ready(), { keyboard: true, seen: false });
+  sent.length = 0;
+  type("に");
+  assert.equal(get("carry").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: true });
+  assert.deepEqual(sent, [["warm"]]);
+
+  // When the work is over, the next request can be typed right away, also
+  // while the bar still says so.
+  field.value = "";
+  await ui("status", "Working…");
+  await ui("end", { kind: "done", text: "Done" });
+  assert.deepEqual(ready(), { keyboard: true, seen: false });
+  sent.length = 0;
+  type("n");
+  assert.equal(get("mark").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: true });
+  assert.deepEqual(sent, [["warm"]]);
+  field.value = "";
+  await ui("status", "Working…");
+  assert.equal(field.hidden, true);
+  get("stop").focus();
+  await ui("end", {
+    kind: "notice",
+    notice: { title: "Paused", text: "", right: { label: "OK", act: "" } },
+  });
+  assert.equal(get("stop").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: true });
+  // Later it only gets the keyboard from a click or a key.
+  get("gear").focus();
+  await ui("busy", false);
+  assert.equal(active(), get("gear"));
+});
+
+test("the field doesn't take the keyboard from a button or submit while it can't be seen", async (t) => {
+  const { get, ui, sent, submit, key, active } = loadBar();
+  t.after(() => ui("reset"));
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
+  get("carry").focus();
+  await ui("busy", false);
+  assert.equal(active(), get("carry"));
+  // Someone who just spoke and presses Enter doesn't lose their words.
+  await ui("reset");
+  await submit();
+  sent.length = 0;
+  const preventDefault = t.mock.fn();
+  key({ target: get("prompt"), key: "Enter", preventDefault });
+  assert.equal(preventDefault.mock.callCount(), 1);
+  // Settings can open from the menu meanwhile. What someone writes there, such
+  // as a key, stays there.
+  get("settings").hidden = false;
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
+  assert.equal(get("prompt").hidden, true);
+  key({ target: {}, key: "s", preventDefault: assert.fail });
+  assert.equal(get("prompt").value, "");
+  get("settings").hidden = true;
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
+  // A letter goes into the field by itself.
+  key({ target: get("prompt"), key: "h", preventDefault: assert.fail });
+  assert.equal(get("prompt").value, "");
+  assert.deepEqual(sent, []);
+});
+
+// With Ctrl+Space, that's two keys to go on after any pause.
+test("Enter in the empty bar carries on after a pause", async (t) => {
+  const bar = loadBar();
+  const { get, ui, sent, submit } = bar;
+  t.after(() => ui("reset"));
+  const enter = async (repeat = false) => {
+    let prevented = false;
+    bar.key({
+      target: get("prompt"),
+      key: "Enter",
+      repeat,
+      preventDefault: () => (prevented = true),
+    });
+    if (!prevented) await submit();
+  };
+  const card = (act) => ({
+    kind: "notice",
+    notice: {
+      title: "Paused",
+      text: "A key is still held down.",
+      left: { label: "Stop", act: "dismiss" },
+      right: { label: "Carry on", act },
+    },
+  });
+  for (const pause of [
+    { kind: "paused", text: "Paused. You took over." },
+    card("carry"),
+  ]) {
+    await ui("end", pause);
+    // The Enter that sent the request can still be down.
+    await enter(true);
+    assert.deepEqual(sent, []);
+    await enter();
+    assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+    // One press goes on once.
+    assert.equal(get("sheet").hidden, true);
+    await ui("status", "Working…");
+    await enter();
+    assert.deepEqual(sent, []);
+
+    // What someone wrote is a new request.
+    await ui("end", pause);
+    bar.type("open notes");
+    sent.length = 0;
+    await enter();
+    assert.deepEqual(sent.splice(0), [["command", "open notes"]]);
+  }
+  // It chooses nothing else, and nothing after the card was closed.
+  await ui("end", card("retry"));
+  await enter();
+  await ui("reset");
+  await ui("end", card("carry"));
+  get("prompt").focus();
+  bar.key({ target: get("prompt"), key: "Escape", preventDefault() {} });
+  sent.length = 0;
+  await enter();
+  assert.ok(!sent.some(([name]) => name === "next"));
 });
 
 test("one-window requests discard a screen track or an unidentifiable stream before drawing", async () => {
@@ -1439,7 +1600,8 @@ test("nothing the microphone hears is sent while a reply is read", async (t) => 
   synth.spoken[0].onstart();
   assert.equal(text("words"), "Reading aloud");
   assert.equal(get("mark").hidden, true);
-  assert.equal(get("prompt").hidden, true);
+  // The field takes no room, but the first key can still go into it.
+  assert.equal(get("bar").classList.contains("unseen"), true);
   assert.equal(get("wave").hidden, true);
   assert.equal(get("stop").hidden, false);
   assert.equal(get("sheet").hidden, false);

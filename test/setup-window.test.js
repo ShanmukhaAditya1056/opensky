@@ -78,6 +78,41 @@ test("the practice panel keeps its width while it follows its text", (t) => {
   assert.equal(screen.listenerCount("display-metrics-changed"), 0);
 });
 
+// Very large text leaves little room, even on an ordinary laptop. The button
+// that goes on is at the bottom of the window.
+for (const [name, width, height, scale] of [
+  ["a 1080p laptop at 150% with text at 160%", 800, 420, 0.669],
+  ["a 1080p laptop at 150% with text at 225%", 569, 299, 0.476],
+  ["an old 1024 by 600 screen", 1024, 560, 0.892],
+  ["a narrow screen on its side", 480, 800, 0.638],
+  ["a 1080p screen", 1920, 1032, 1],
+  ["a 4K screen at 150%", 2560, 1392, 1],
+  ["a 5K screen at 100%", 5120, 2832, 1],
+])
+  test(`setup fits ${name}`, () => {
+    const workArea = { x: 40, y: 30, width, height };
+    Object.assign(display.workArea, workArea);
+    const setup = new Setup({});
+    let place, zoom;
+    setup.create = (file, options) => {
+      place = options;
+      return Object.assign(new EventEmitter(), {
+        isDestroyed: () => true,
+        webContents: Object.assign(new EventEmitter(), {
+          setZoomFactor: (factor) => (zoom = factor),
+        }),
+      });
+    };
+    setup.open();
+    setup.window.webContents.emit("did-finish-load");
+    Object.assign(display.workArea, { x: 0, y: 0 });
+    assert.equal(Math.round(zoom * 1000) / 1000, scale);
+    assert.equal(place.width, Math.round(720 * zoom));
+    assert.equal(place.height, Math.round(596 * zoom));
+    assert(place.x >= 40 && place.x + place.width <= 40 + width);
+    assert(place.y >= 30 && place.y + place.height <= 30 + height);
+  });
+
 function renderSetup(prefs, invoke) {
   const { readFileSync } = require("node:fs");
   const { runInNewContext } = require("node:vm");

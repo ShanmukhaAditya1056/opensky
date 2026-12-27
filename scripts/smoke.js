@@ -1736,6 +1736,14 @@ app
     );
     await check('!voice && !stream && mode === "idle" && input.value === "o"');
     await run('input.value = ""; refresh()');
+    // An input method such as Korean needs the field before the first key.
+    bar.webContents.send("ui", "opened");
+    await check(
+      'voice && audioReady && mode === "listening" && document.activeElement === input',
+    );
+    assert(await run('document.execCommand("insertText", false, "안")'));
+    await check('!voice && !stream && mode === "idle" && input.value === "안"');
+    await run('input.value = ""; refresh()');
     // Coming back to a bar that's already open doesn't start it again.
     const callsSoFar = voiceCalls;
     secondLaunch([], false);
