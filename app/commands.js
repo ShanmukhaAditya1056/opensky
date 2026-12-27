@@ -300,7 +300,7 @@ const actions = [
   "record",
   "wait",
 ];
-const { effects } = require("./controls/cost");
+const { closes, effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 // An AI that never finishes would click and cost money forever. Each request
@@ -561,10 +561,14 @@ const mutates = (s) =>
 // choose a subsequent point. So a plan runs up to that click, and the AI looks
 // again before it decides about the rest.
 function nextLook(steps) {
-  let changes = false;
+  let changes = false,
+    closed = false;
   const end = steps.findIndex((step) => {
-    if (changes && step.action.includes("click")) return true;
+    const closing = closes(step);
+    const click = step.action.includes("click");
+    if (changes && (click || closing || (closed && mutates(step)))) return true;
     changes ||= mutates(step);
+    closed ||= closing;
     return false;
   });
   return end < 0 ? steps.length : end;

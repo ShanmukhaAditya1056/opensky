@@ -61,7 +61,7 @@ function upToNextLook(steps) {
   if (end === steps.length) return { steps };
   return {
     steps: steps.slice(0, end),
-    note: `Step ${end + 1} and later were not sent. A click needs a picture from after the last change. Inspect the new image and decide about the rest again.`,
+    note: `Step ${end + 1} and later were not sent. A click or closing a window needs a picture from after the last change. Inspect the new image and decide about the rest again.`,
   };
 }
 function signature({ action, x, y, dy, text }, item) {

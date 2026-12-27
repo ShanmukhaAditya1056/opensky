@@ -764,6 +764,7 @@ const korean = {
   "Run this command?": "이 명령을 실행할까요?",
   "Don’t run": "실행 안 함",
   "Move or rename this?": "이동하거나 이름을 바꿀까요?",
+  "Close this?": "닫을까요?",
   "Record your screen for {seconds} seconds?":
     "화면을 {seconds}초 동안 녹화할까요?",
   "Video only, no sound. It saves to your Movies folder.":
@@ -1684,6 +1685,7 @@ const simplifiedChinese = {
   "Run this command?": "要运行此指令吗？",
   "Don’t run": "不运行",
   "Move or rename this?": "要移动或重命名吗？",
+  "Close this?": "要关闭吗？",
   "Record your screen for {seconds} seconds?": "要录制屏幕 {seconds} 秒吗？",
   "Video only, no sound. It saves to your Movies folder.":
     "仅录制画面，没有声音。视频会保存到“影片”文件夹。",
@@ -2659,6 +2661,7 @@ const traditionalChinese = {
   "Run this command?": "要執行此指令嗎？",
   "Don’t run": "不執行",
   "Move or rename this?": "要移動或重新命名嗎？",
+  "Close this?": "要關閉嗎？",
   "Record your screen for {seconds} seconds?": "要錄製螢幕 {seconds} 秒嗎？",
   "Video only, no sound. It saves to your Movies folder.":
     "只錄製畫面，沒有聲音。影片會儲存到「影片」資料夾。",
