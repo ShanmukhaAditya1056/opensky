@@ -4015,6 +4015,18 @@
                   "Typed into E3",
                 ),
               ),
+            aclose: () =>
+              go(() =>
+                yesno(
+                  "Close this?",
+                  "Opensky will press " +
+                    (mac() ? "⌘W" : "Ctrl+W") +
+                    " in Google Chrome.",
+                  "Keep it",
+                  "",
+                  "Closed",
+                ),
+              ),
             arec: () =>
               go(() =>
                 yesno(
@@ -4133,7 +4145,7 @@
           approve: ["Waiting for you", "#ffc861"],
           blocked: ["Microphone is off", "#ffc861"],
         })[
-          /^a(click|type|rec|pay|delete)$/.test(S.mode)
+          /^a(click|type|rec|pay|delete|close)$/.test(S.mode)
             ? "approve"
             : S.mode === "idle" && off("mic")
               ? "blocked"
@@ -5950,6 +5962,12 @@
               "Delete",
               "Names the files. Needs a click or a key too.",
               () => mode("adelete"),
+            ],
+            [
+              "ask-close",
+              "Close",
+              "Closing can lose work, and a second close reaches the window underneath.",
+              () => mode("aclose"),
             ],
             [
               "ask-record",

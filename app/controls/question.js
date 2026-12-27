@@ -124,6 +124,10 @@ function question(
   } else if (kind === "move") {
     title = tr("Move or rename this?");
     details = effect();
+  } else if (kind === "close") {
+    title = tr("Close this?");
+    details = effect();
+    no = "Keep it";
   } else if (action === "record") {
     title = tr("Record your screen for {seconds} seconds?", {
       seconds: step.seconds,

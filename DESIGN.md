@@ -205,7 +205,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | OpenAI, OpenRouter and Vercel keys start with GPT-6.1 Terra | Sees the screen well and answers quickly |
 | On-device AI starts with Qwen3-VL 2B | Small enough for most computers. Larger ones are in Settings |
 | Your own server is a main choice, not an advanced one | People who run one look for it first |
-| Opensky asks before moving, sending, buying, deleting, sharing or recording, and not for normal clicks and typing | People stop reading questions they see all day. “Every click and keystroke” is in Settings |
+| Opensky asks before moving, sending, buying, deleting, sharing, recording or closing, and not for normal clicks and typing | People stop reading questions they see all day. “Every click and keystroke” is in Settings |
 | Paying and deleting need a click or a key | A video playing on the computer could say “Allow” |
 | The button says “Allow” | “Allow once” suggests there’s a hidden “always” |
 | Opensky waits 24 seconds, then cancels | Nobody should come back to find something was sent |
