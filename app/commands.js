@@ -328,7 +328,7 @@ const tool = {
               minimum: -3000,
               maximum: 3000,
               description:
-                "Scroll by an integer from -3000 to 3000. Positive scrolls down. In a small list, use less than its height so nothing is skipped.",
+                "Scroll by an integer from -3000 to 3000. Positive scrolls down. One step moves at most 360, so the result can be checked. To go farther, look at the result and scroll again. In a small list, use less than its height so nothing is skipped.",
             },
             seconds: {
               type: "number",
@@ -529,7 +529,18 @@ function validateModel(steps) {
     throw new InvalidEffect("The model sent an invalid response.");
   return steps;
 }
+// Farther than this, the pictures before and after share too little to tell
+// whether the page moved. That's about 300 pixels in a browser.
+const reach = 360;
+const inReach = (steps) =>
+  steps.map((step) =>
+    step.action === "scroll" && Math.abs(step.dy) > reach
+      ? { ...step, dy: Math.sign(step.dy) * reach }
+      : step,
+  );
+
 module.exports = {
+  inReach,
   chineseCommands,
   cleanTranscript,
   spoken,
