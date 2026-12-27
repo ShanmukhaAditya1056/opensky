@@ -53,7 +53,13 @@ const {
   spokenStop,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, programs, validate } = require("./commands");
+const {
+  LocalCommands,
+  folders,
+  inReach,
+  programs,
+  validate,
+} = require("./commands");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -2388,6 +2394,8 @@ function countInput() {
 }
 async function act(steps, localOnly = false, checkCapture) {
   validate(steps);
+  // What somebody typed or said as a command keeps its distance.
+  if (!localOnly) steps = inReach(steps);
   if (!steps.every((s) => ["label", "line", "box", "wait"].includes(s.action)))
     acted = true;
   const current = lesson;
