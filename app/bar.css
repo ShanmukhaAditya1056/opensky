@@ -1,21 +1,26 @@
 /* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
 #bar {
   --command-height: 42px;
-  border-radius: var(--radius-sheet);
+  --surface: var(--color-island);
+  border-radius: var(--radius-island);
   margin: 0 auto;
   overflow: hidden;
-  transition: width var(--motion-move) var(--ease-out);
+  transition: width var(--motion-move) var(--ease-spring);
   width: 240px;
 }
+/* The bar moves from anywhere that isn't a control. */
 #command {
+  -webkit-app-region: drag;
   align-items: center;
   display: flex;
   gap: 9px;
   height: var(--command-height);
   padding: 0 6px 0 7px;
 }
+#command :is(input, button) {
+  -webkit-app-region: no-drag;
+}
 #command img {
-  -webkit-app-region: drag;
   border-radius: var(--radius-small);
   flex: none;
   height: 28px;
@@ -91,10 +96,17 @@
 
 #sheet,
 #settings {
+  animation: island var(--motion-move) var(--ease-spring);
   max-height: calc(var(--room) - var(--command-height));
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px 16px 16px;
+}
+@keyframes island {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
 }
 #settings {
   /* Each page restores its own scroll position when its contents change. */

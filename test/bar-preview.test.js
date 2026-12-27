@@ -1679,3 +1679,15 @@ test("reading a typed question's reply never opens the microphone", async (t) =>
   assert.equal(mic.opened, 0);
   assert.deepEqual(bar.sent, []);
 });
+
+test("the window has room for the bar to spring past a new width", (t) => {
+  const bar = loadBar();
+  const widths = [];
+  bar.run("sky").send = (name, width) =>
+    name === "resize" && widths.push(width);
+  t.after(() => bar.ui("reset"));
+  bar.run("panel.offsetHeight = 42");
+  bar.get("prompt").value = "scroll down";
+  bar.get("prompt").oninput();
+  assert.equal(widths[0], 344);
+});

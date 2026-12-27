@@ -32,10 +32,10 @@ Opensky’s home. Everything in daily use grows out of it and returns to it.
 | --- | --- |
 | Height | 42 |
 | Width | 240 idle or pointed at, 320 typing, otherwise fitted to its words, 400 at most |
-| Corner | `sheet` |
-| Fill | `surface-top` to `surface-bottom`, edge `line` |
+| Corner | `island`, a full pill at rest, on every system |
+| Fill | `island`, edge `line` |
 | Text | `label`, cut with … only as a last resort |
-| Place | Centered at the top of the work area, 7 below the menu bar. People can drag it, and it returns there |
+| Place | Centered at the top of the work area, 7 below the menu bar. People can drag it from anywhere that isn’t a control, and it returns there |
 
 | State | Middle | Right side |
 | --- | --- | --- |
@@ -49,11 +49,11 @@ Opensky’s home. Everything in daily use grows out of it and returns to it.
 | Paused | “Paused. You took over.” | **Carry on** |
 | Done | What it did | Green tick, gone in 2 seconds |
 
-**Behavior.** Width changes in `move` from the center, so the middle never jumps. The settings button has no size until it’s needed, but is always in the Tab order. When you point at the bar or tab to Settings, the button takes room from the field. The width stays the same and the microphone stays under the pointer. The stop button replaces the microphone in the same spot, so a second click there always stops.
+**Behavior.** Width changes in `move` with `spring` from the center, so the middle never jumps. The panel drops in the same way. The settings button has no size until it’s needed, but is always in the Tab order. When you point at the bar or tab to Settings, the button takes room from the field. The width stays the same and the microphone stays under the pointer. The stop button replaces the microphone in the same spot, so a second click there always stops.
 
 **Accessibility.** The field is labelled “Ask Opensky”. State changes go to one polite live region.
 
-**In the app.** `app/bar.html`, `app/bar.js`, `app/bar-bounds.js`. Resize the window before growing and after shrinking, so nothing is cut off during the animation. Transparent areas must let clicks through.
+**In the app.** `app/bar.html`, `app/bar.js`, `app/bar-bounds.js`. Resize the window before growing and after shrinking, so nothing is cut off during the animation. A growing window gets 24 spare for the spring. Transparent areas must let clicks through.
 
 ## Sheet
 

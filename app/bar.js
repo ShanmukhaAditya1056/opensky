@@ -90,10 +90,12 @@ function resize(width, height) {
 function fit() {
   setRoom();
   const width = wantedWidth();
+  // The spring passes a wider width before it settles. Make room for that.
+  const spare = width > (parseFloat(panel.style.width) || 240) ? 24 : 0;
   panel.style.width = width + "px";
   const height = panel.offsetHeight;
   if (!height) return;
-  resize(Math.max(width, size.width), Math.max(height, size.height));
+  resize(Math.max(width + spare, size.width), Math.max(height, size.height));
   clearTimeout(shrink);
   shrink = setTimeout(() => resize(width, panel.offsetHeight || height), 430);
 }

@@ -17,7 +17,7 @@ This is how Opensky looks, reads and behaves, and why. Follow it for anything a 
 
 Opensky is for people who don’t want to learn another app. They say what they want, see it happen and stay in charge.
 
-The look comes from the name. Setup is a climb: it starts at night among dark peaks and ends above the clouds in daylight. After that Opensky gets out of the way and becomes one small bar in the color of the night sky. The peaks stay as the shape of your voice while it listens.
+The look comes from the name. Setup is a climb: it starts at night among dark peaks and ends above the clouds in daylight. After that Opensky gets out of the way and becomes one small black island near the top of the screen. The peaks stay as the shape of your voice while it listens.
 
 ## Rules
 
@@ -62,12 +62,13 @@ Write as if you’re helping a friend who is good at their job and has no intere
 
 ### Color
 
-Opensky’s own surfaces are always night blue with white text, in light mode and dark mode, so they’re easy to tell apart from the window underneath. The colors below are names in [tokens.json](design/tokens.json).
+Opensky’s own surfaces are always dark with white text, in light mode and dark mode, so they’re easy to tell apart from the window underneath. The bar and the panel that grows out of it are black. Everything else is night blue. The colors below are names in [tokens.json](design/tokens.json).
 
 | Use | Token |
 | --- | --- |
 | Words to read first, then supporting words, then hints | `text`, `text-2`, `text-3` |
-| Bar, sheets and menus | `surface-top` to `surface-bottom`, top to bottom |
+| The bar and its panel | `island` |
+| Questions, menus and other sheets | `surface-top` to `surface-bottom`, top to bottom |
 | Fields set into a surface | `well` |
 | Quiet buttons and their hover | `fill`, `fill-hover` |
 | The main button | `primary` with `on-light` text |
@@ -114,7 +115,7 @@ Opensky’s surfaces have a 1 px light edge and one soft shadow below. Nothing i
 | `arrive` | 700 ms | A setup screen arriving, 70 ms between parts |
 | `climb` | 1400 ms | The altimeter and the sky between steps |
 
-Everything uses `ease-out`: it starts fast and settles. Nothing bounces, spins for decoration or delays a click. Motion always explains something: where the bar went, how far you’ve climbed, what Opensky pressed.
+Everything uses `ease-out`: it starts fast and settles. The one exception is the island: growing, shrinking and opening its panel use `spring`, which passes the end a little and settles. Nothing else bounces, and nothing spins for decoration or delays a click. Motion always explains something: where the bar went, how far you’ve climbed, what Opensky pressed.
 
 With Reduce Motion on, things appear in place, the sky doesn’t move, and the voice shape shows level without travelling.
 
@@ -212,6 +213,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Opensky never restarts by itself to update | It could be in the middle of something |
 | Updates are on for everyone, after one message that names GitHub | Most people never look for one, and a notification is easy to miss. Nobody should learn later that Opensky contacted someone |
 | A waiting update installs when Opensky quits | Nobody has to do anything, and nothing gets interrupted |
+| The bar is a black island that springs | It reads as one object of its own, apart from any window, and the spring shows where it grew from |
 
 ## What’s built
 
