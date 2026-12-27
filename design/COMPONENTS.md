@@ -45,6 +45,7 @@ Opensky’s home. Everything in daily use grows out of it and returns to it.
 | Working | What it’s doing, such as “Reading your budget” | Spinner, stop |
 | Waiting | “Waiting for you” | Small voice shape, stop |
 | Recording | Red dot, “Recording, 0:04 of 0:10” | Stop |
+| Reading aloud | “Reading aloud”, or “Getting the voice ready…” | Spinner while getting ready, stop |
 | Paused | “Paused. You took over.” | **Carry on** |
 | Done | What it did | Green tick, gone in 2 seconds |
 

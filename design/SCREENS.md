@@ -2,16 +2,16 @@
 
 # Every screen
 
-110 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+117 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
-- [The bar](#the-bar) (11)
+- [The bar](#the-bar) (13)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (21)
+- [Settings](#settings) (26)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (15)
 - [Updates](#updates) (5)
@@ -273,6 +273,18 @@
 
 <img src="screens/bar-reply.jpg" width="500" alt="Reply" />
 
+### Getting ready to read
+
+`bar-reading-soon` · The text is already there. Stop cancels the voice.
+
+<img src="screens/bar-reading-soon.jpg" width="500" alt="Getting ready to read" />
+
+### Reading a reply
+
+`bar-reading` · The same white Stop, in the same place.
+
+<img src="screens/bar-reading.jpg" width="500" alt="Reading a reply" />
+
 ### Long reply
 
 `bar-long` · Grows to a limit, then scrolls.
@@ -416,6 +428,36 @@
 `settings-voice-google` · Any other AI: one line says who hears you.
 
 <img src="screens/settings-voice-google.jpg" width="500" alt="Voice with a live conversation" />
+
+### Reading replies aloud
+
+`settings-voice-read` · Off until someone turns it on.
+
+<img src="screens/settings-voice-read.jpg" width="500" alt="Reading replies aloud" />
+
+### Hearing a sample
+
+`settings-voice-sample` · Preview becomes Stop while it plays.
+
+<img src="screens/settings-voice-sample.jpg" width="500" alt="Hearing a sample" />
+
+### Reading voice
+
+`settings-reading` · Which voice, and how fast.
+
+<img src="screens/settings-reading.jpg" width="500" alt="Reading voice" />
+
+### No voice on this computer
+
+`settings-voice-silent` · Says so and offers the way out.
+
+<img src="screens/settings-voice-silent.jpg" width="500" alt="No voice on this computer" />
+
+### The voice stopped
+
+`settings-voice-broken` · Replies still appear as text.
+
+<img src="screens/settings-voice-broken.jpg" width="500" alt="The voice stopped" />
 
 ### Language
 

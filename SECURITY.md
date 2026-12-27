@@ -192,6 +192,12 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 During the voice trial in setup, leaving the step, closing setup or pressing **Stop** cancels any pending request to start listening. The local speech service may finish loading. A late request from the trial can’t start a normal session.
 
+### Reading replies aloud
+
+**Settings → Voice → Read replies aloud** is off until you turn it on. Opensky then gives the finished reply to the speech engine built into its window, and picks only voices that report themselves as local. Opensky can’t check what a system voice does inside, so trust the voices you install as you trust the system. No audio file is made and the text isn’t logged. Your computer stores three settings: whether it’s on, the voice and the speed.
+
+While a reply is read, Opensky sends no microphone sound anywhere. A live conversation gets a gap instead. Sound already sent before the reading began stays with that service.
+
 ### When Opensky starts
 
 On Mac and Windows, opening the bar turns on the microphone when speech is turned into text on your computer and you’ve already allowed the microphone. Hiding the bar turns it off. Your computer shows its own microphone sign while it’s on. Turn this off under **Settings → Voice → Start listening when Opensky opens**. If you set up an earlier version and it was off there, it stays off.

@@ -3314,7 +3314,7 @@
 
       /* ---------- pieces ---------- */
       const bar = (st, txt = "", o = {}) =>
-        `<div class="bar glass ${st}" style="--w:${o.w || (st === "listen" ? 264 : 300)}">${img}${st === "listen" ? `<canvas class="rw"></canvas><span class="t"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "talk" ? `<span class="t caret">${txt}</span><canvas class="rw" style="width:76px"></canvas>` : st === "work" ? `<span class="t">${txt}</span><span class="st go"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "rec" ? `<span class="rdot"></span><span class="t">${txt}</span><button class="rnd stop" data-a="stop" aria-label="Stop recording">${I.stop}</button>` : st === "hold" ? `<span class="t">${txt}</span><button class="btn pri" data-m="${o.m || "work"}">${o.b || "Carry on"}</button>` : st === "miss" ? `<span class="t">${txt}</span><button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>` : st === "wait" ? `<span class="t">${txt}</span>${S.voice ? '<canvas class="rw" style="width:76px"></canvas>' : ""}<button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "ok" ? `<span class="t">${txt}</span><span class="st ok" style="margin-right:8px"></span>` : `<input class="t ask1" aria-label="Ask Opensky" placeholder="${txt || "Ask Opensky…"}" autocomplete="off" spellcheck="false">${o.close ? `<button class="rnd" data-m="${o.close}" aria-label="Close">${I.close}</button>` : ""}${o.gear ? `<button class="rnd gearb" data-a="settings" aria-label="Settings">${I.gear}</button>` : ""}<button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>`}</div>`;
+        `<div class="bar glass ${st}" style="--w:${o.w || (st === "listen" ? 264 : 300)}">${img}${st === "listen" ? `<canvas class="rw"></canvas><span class="t"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "talk" ? `<span class="t caret">${txt}</span><canvas class="rw" style="width:76px"></canvas>` : st === "work" ? `<span class="t">${txt}</span><span class="st go"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "say" ? `<span class="t">${txt}</span>${o.soon ? '<span class="st go"></span>' : ""}<button class="rnd stop" data-a="stop" aria-label="Stop reading">${I.stop}</button>` : st === "rec" ? `<span class="rdot"></span><span class="t">${txt}</span><button class="rnd stop" data-a="stop" aria-label="Stop recording">${I.stop}</button>` : st === "hold" ? `<span class="t">${txt}</span><button class="btn pri" data-m="${o.m || "work"}">${o.b || "Carry on"}</button>` : st === "miss" ? `<span class="t">${txt}</span><button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>` : st === "wait" ? `<span class="t">${txt}</span>${S.voice ? '<canvas class="rw" style="width:76px"></canvas>' : ""}<button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "ok" ? `<span class="t">${txt}</span><span class="st ok" style="margin-right:8px"></span>` : `<input class="t ask1" aria-label="Ask Opensky" placeholder="${txt || "Ask Opensky…"}" autocomplete="off" spellcheck="false">${o.close ? `<button class="rnd" data-m="${o.close}" aria-label="Close">${I.close}</button>` : ""}${o.gear ? `<button class="rnd gearb" data-a="settings" aria-label="Settings">${I.gear}</button>` : ""}<button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>`}</div>`;
       const dock = (h) => {
         const d = $("#dock");
         if (h == null) return d.classList.add("up");
@@ -3813,6 +3813,21 @@
                 ),
               ),
             settings: () => dock(PAGES[S.page || "main"]()),
+            reading: () =>
+              dock(
+                sheet(
+                  bar(
+                    "say",
+                    S.set.say === "soon"
+                      ? "Getting the voice ready…"
+                      : "Reading aloud",
+                    {
+                      soon: S.set.say === "soon",
+                    },
+                  ),
+                  "You’re <b>$205 over</b> this month. Nearly all of it is groceries and eating out.",
+                ),
+              ),
             long: () =>
               dock(
                 sheet(
@@ -4306,6 +4321,45 @@
           );
         },
         voice() {
+          const sample = (label) =>
+              `<button class="btn sm sec">${label}</button>`,
+            broken = S.set.say === "failed";
+          const reading =
+            S.set.say === "none"
+              ? line(
+                  "Read replies aloud",
+                  `<span style="color:var(--color-warn)">${here()[0].toUpperCase() + here().slice(1)} has no voice for English</span>`,
+                  sample("Add a voice"),
+                ) + '<p class="tip">Replies still appear as text.</p>'
+              : line(
+                  "Read replies aloud",
+                  S.set.read ? `With a voice on ${here()}` : "",
+                  sw(S.set.read, "read", "Read replies aloud"),
+                ) +
+                (S.set.read
+                  ? link(
+                      "Reading voice",
+                      `Automatic, ${["slower", "normal", "faster"][S.set.rate ?? 1]} speed`,
+                      "",
+                      'data-pg="reading"',
+                    ) +
+                    line(
+                      "Hear a sample",
+                      broken
+                        ? '<span style="color:var(--color-warn)">The voice stopped working</span>'
+                        : S.set.say === "speaking"
+                          ? "Playing"
+                          : "",
+                      sample(
+                        S.set.say === "speaking"
+                          ? "Stop"
+                          : broken
+                            ? "Try again"
+                            : "Preview",
+                      ),
+                    ) +
+                    '<p class="tip">Opensky ignores the microphone while it reads. Press Stop to cut in.</p>'
+                  : "");
           return page(
             "Voice",
             `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto !== false, "auto", "Start listening when Opensky opens"))}${
@@ -4322,7 +4376,31 @@
                     ),
                   )
                 : `<p class="tip">${S.live ? `${S.ai} hears you directly while Live conversation is on.` : `Speech is turned into text on ${here()}. The sound is never saved or sent.`}</p>`
-            }`,
+            }${reading}`,
+          );
+        },
+        reading() {
+          return page(
+            "Reading voice",
+            `${pick("who", [
+              ["Automatic", "Matches the language of the reply", "Suggested"],
+              ["Samantha", "English"],
+              ["Daniel", "English"],
+              ["Kyoko", "Japanese"],
+            ])}${line(
+              "Speed",
+              "",
+              seg(
+                "rate",
+                [
+                  ["0", "Slower"],
+                  ["1", "Normal"],
+                  ["2", "Faster"],
+                ],
+                String(S.set.rate ?? 1),
+              ),
+            )}<p class="tip">These voices are on ${here()}. Nothing is sent. Loudness follows your system volume.</p>`,
+            "voice",
           );
         },
         lang() {
@@ -5769,6 +5847,21 @@
               () => mode("reply"),
             ],
             [
+              "bar-reading-soon",
+              "Getting ready to read",
+              "The text is already there. Stop cancels the voice.",
+              () => {
+                S.set.say = "soon";
+                mode("reading");
+              },
+            ],
+            [
+              "bar-reading",
+              "Reading a reply",
+              "The same white Stop, in the same place.",
+              () => mode("reading"),
+            ],
+            [
               "bar-long",
               "Long reply",
               "Grows to a limit, then scrolls.",
@@ -5922,6 +6015,51 @@
               "Any other AI: one line says who hears you.",
               () => {
                 google();
+                sett("voice");
+              },
+            ],
+            [
+              "settings-voice-read",
+              "Reading replies aloud",
+              "Off until someone turns it on.",
+              () => {
+                Object.assign(S.set, { read: true, say: "" });
+                sett("voice");
+              },
+            ],
+            [
+              "settings-voice-sample",
+              "Hearing a sample",
+              "Preview becomes Stop while it plays.",
+              () => {
+                Object.assign(S.set, { read: true, say: "speaking" });
+                sett("voice");
+              },
+            ],
+            [
+              "settings-reading",
+              "Reading voice",
+              "Which voice, and how fast.",
+              () => {
+                Object.assign(S.set, { read: true, say: "" });
+                sett("reading");
+              },
+            ],
+            [
+              "settings-voice-silent",
+              "No voice on this computer",
+              "Says so and offers the way out.",
+              () => {
+                Object.assign(S.set, { read: true, say: "none" });
+                sett("voice");
+              },
+            ],
+            [
+              "settings-voice-broken",
+              "The voice stopped",
+              "Replies still appear as text.",
+              () => {
+                Object.assign(S.set, { read: true, say: "failed" });
                 sett("voice");
               },
             ],

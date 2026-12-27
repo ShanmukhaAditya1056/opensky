@@ -925,6 +925,12 @@ function settings() {
     startAtLoginError: loginStatus.error,
     startedAtLogin,
     voice: config.voice !== false,
+    // Off until someone turns it on. speaker.js copes with anything else.
+    readReplies: config.readReplies === true,
+    readVoice: typeof config.readVoice === "string" ? config.readVoice : "",
+    readRate: ["slower", "faster"].includes(config.readRate)
+      ? config.readRate
+      : "normal",
     autoListen: listensOnOpen(config, {
       voiceHere: !!whisper,
       direct: hearsDirectly(),
@@ -1275,6 +1281,15 @@ handle("permissions", async (action) => {
     ).catch(() => {});
   if (action === "mic" && process.platform === "win32")
     shell.openExternal("ms-settings:privacy-microphone");
+  // Where the system adds voices.
+  if (action === "voices")
+    shell.openExternal(
+      mac
+        ? "x-apple.systempreferences:com.apple.preference.universalaccess"
+        : linux
+          ? "https://github.com/saadkamal/opensky/blob/main/docs/linux.md"
+          : "ms-settings:speech",
+    );
   if (action === "help" && linux)
     shell.openExternal(
       "https://github.com/saadkamal/opensky/blob/main/docs/linux.md",
@@ -3427,6 +3442,11 @@ ipcMain.on("hide", () => {
   stop();
   if (!bar.isDestroyed()) hideBar();
 });
+// A reply is being read, and the microphone is ignored until it's done. Drop
+// what was half heard before it.
+ipcMain.on("reading", (event) => {
+  if (fromBar(event)) live?.speech?.clear();
+});
 ipcMain.on("audio", (_, bytes) => {
   if (setup?.trial) return setup.audio(bytes);
   if (!voice) return;
@@ -4194,6 +4214,8 @@ else
         previous = undefined;
       });
     bar.on("focus", barFocused);
+    // The page itself can't tell, as it keeps running while hidden.
+    bar.on("hide", () => ui("hidden"));
     if (linux && !waylandOnly)
       bar.on("show", () => {
         position();

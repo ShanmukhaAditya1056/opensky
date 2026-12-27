@@ -151,6 +151,10 @@ For niri or Sway, use the four commands [above](#niri-and-sway). On other suppor
 
 If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Opensky can’t reliably detect when you start typing. Press **Stop** or click the bar first.
 
+## Reading replies aloud
+
+**Settings → Voice → Read replies aloud** needs a speech voice that the app can see. This hasn’t been tested on Linux. If Settings says there’s no voice for your language, replies stay on screen as text.
+
 ## If something doesn’t work
 
 - **The AppImage prints `dlopen(): error loading libfuse.so.2`.** It couldn’t load the FUSE library. You can [verify the Linux archive](#2-install-opensky) and [run the tar.gz version](#targz-with-manual-updates) without mounting an AppImage.

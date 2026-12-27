@@ -433,6 +433,12 @@ When detecting the start of a local request, Opensky limits how much a short noi
 
 **Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
 
+**Hearing the replies.** Turn on **Settings → Voice → Read replies aloud** and Opensky reads each finished reply with a voice that’s installed on your computer. It’s off until you turn it on. Under **Reading voice** you choose a voice and one of three speeds. **Automatic** picks a voice for the language of the reply. Only voices that your computer reports as local are used. If none can read the language, Settings says so and replies stay on screen.
+
+While a reply is read, Opensky ignores the microphone, so you can’t interrupt by voice. Press **Stop**, or Esc with the bar focused. As always, **Stop** also ends listening. The reply stays on screen.
+
+Code blocks, web addresses past the site’s name, emoji and formatting marks aren’t read. Text that looks like a key or another long code is left out too, but don’t rely on that to catch every secret. Very long replies are read up to about 5,000 characters. A screen reader may announce a reply while Opensky reads it.
+
 ### Rules
 
 | Rule | What must stay true |
@@ -451,6 +457,8 @@ When detecting the start of a local request, Opensky limits how much a short noi
 | **VOICE-12** | A final, standalone local voice command to stop ends the current session without a new picture, model request or desktop action. A partial transcript, typed message or late result from an older turn cannot trigger it. |
 | **VOICE-13** | When speech is turned into text on your computer, only recognized words interrupt a request that’s under way. No new step starts until it’s clear whether a sound was speech. If that can’t be found out, the request stops and the bar says why. **Stop** and Esc never wait for that. |
 | **VOICE-14** | On **Automatic**, you can change languages from one request to the next. The languages your computer is set to only decide when it isn’t clear which one you spoke. A language chosen in Settings is always the one that’s used. |
+| **VOICE-15** | Replies are read only after you turn that on, only when they’re finished, and only with a voice that says it’s on this computer. Without one, nothing is read. |
+| **VOICE-16** | While a reply is read, no microphone sound goes to speech recognition or to an AI, and none is kept for later. The reading stops before Opensky asks you anything, when you press **Stop** and when something new starts. |
 
 ### Screens
 
@@ -464,9 +472,22 @@ When detecting the start of a local request, Opensky limits how much a short noi
 <td align="center" width="33%"><img src="design/screens/settings-language.jpg" width="280" alt="Language"><br>Language<br><code>settings-language</code></td>
 <td align="center" width="33%"><img src="design/screens/off-mic-later.jpg" width="280" alt="Microphone turned off later"><br>Microphone turned off later<br><code>off-mic-later</code></td>
 </tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-voice-read.jpg" width="280" alt="Reading replies aloud"><br>Reading replies aloud<br><code>settings-voice-read</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-voice-sample.jpg" width="280" alt="Hearing a sample"><br>Hearing a sample<br><code>settings-voice-sample</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-reading.jpg" width="280" alt="Reading voice"><br>Reading voice<br><code>settings-reading</code></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-voice-silent.jpg" width="280" alt="No voice on this computer"><br>No voice on this computer<br><code>settings-voice-silent</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-voice-broken.jpg" width="280" alt="The voice stopped"><br>The voice stopped<br><code>settings-voice-broken</code></td>
+<td align="center" width="33%"><img src="design/screens/bar-reading-soon.jpg" width="280" alt="Getting ready to read"><br>Getting ready to read<br><code>bar-reading-soon</code></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/bar-reading.jpg" width="280" alt="Reading a reply"><br>Reading a reply<br><code>bar-reading</code></td>
+</tr>
 </table>
 
-**Code and tests.** [audio.js](app/audio.js) reads the microphone, [speech.js](app/speech.js) notices where a sentence starts and ends, and [whisper.js](app/whisper.js) runs the speech program. [local-services.js](app/local-services.js) talks to it. Tests: [whisper](test/whisper.test.js), [early transcription](test/early-transcription.test.js), [local services](test/local-services.test.js). [check-voice.js](scripts/check-voice.js) measures how well it hears spoken requests in a quiet and a noisy room.
+**Code and tests.** [audio.js](app/audio.js) reads the microphone, [speech.js](app/speech.js) notices where a sentence starts and ends, and [whisper.js](app/whisper.js) runs the speech program. [local-services.js](app/local-services.js) talks to it. [speaker.js](app/speaker.js) reads replies aloud. Tests: [whisper](test/whisper.test.js), [early transcription](test/early-transcription.test.js), [local services](test/local-services.test.js), [reading aloud](test/speaker.test.js). [check-voice.js](scripts/check-voice.js) measures how well it hears spoken requests in a quiet and a noisy room.
 
 ## Built-in commands
 

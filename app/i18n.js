@@ -925,6 +925,31 @@ const korean = {
     "로컬 모델이 {seconds}초 안에 응답하지 않았습니다. 더 작은 모델을 사용하거나 요청을 줄여 보세요.",
   "Choose an installed Ollama model with vision support.":
     "설치된 Ollama 모델 중 화면을 볼 수 있는 모델을 선택하세요.",
+  "Code left out.": "코드는 생략했습니다.",
+  "Getting the voice ready…": "음성 준비 중…",
+  "Reading aloud": "읽어 주는 중",
+  "This is how replies will sound.": "답변은 이렇게 들립니다.",
+  "{computer} has no voice for {language}":
+    "{computer}에는 {language} 음성이 없습니다",
+  "Read replies aloud": "답변 읽어 주기",
+  "Add a voice": "음성 추가",
+  "Replies still appear as text.": "답변은 계속 글로 표시됩니다.",
+  "With a voice on {computer}": "{computer}의 음성 사용",
+  "Reading voice": "읽기 음성",
+  "Hear a sample": "샘플 듣기",
+  "The voice stopped working": "음성이 작동하지 않습니다",
+  Playing: "재생 중",
+  Preview: "미리 듣기",
+  "Opensky ignores the microphone while it reads. Press Stop to cut in.":
+    "읽는 동안 Opensky는 마이크 소리를 무시합니다. 끼어들려면 중지를 누르세요.",
+  "Matches the language of the reply": "답변의 언어에 맞춤",
+  Slower: "느리게",
+  Faster: "빠르게",
+  "slower speed": "느린 속도",
+  "normal speed": "보통 속도",
+  "faster speed": "빠른 속도",
+  "These voices are on {computer}. Nothing is sent. Loudness follows your system volume.":
+    "이 음성은 {computer}에 있습니다. 아무것도 전송되지 않습니다. 음량은 시스템 볼륨을 따릅니다.",
 };
 
 const simplifiedChinese = {
@@ -1850,6 +1875,30 @@ const simplifiedChinese = {
     "本地模型超过 {seconds} 秒未回复。请换用更小的模型或缩短请求。",
   "Choose an installed Ollama model with vision support.":
     "请从已安装的 Ollama 模型中选择能看懂屏幕内容的模型。",
+  "Code left out.": "代码已略过。",
+  "Getting the voice ready…": "正在准备语音…",
+  "Reading aloud": "正在朗读",
+  "This is how replies will sound.": "回复听起来是这样的。",
+  "{computer} has no voice for {language}": "{computer}上没有{language}语音",
+  "Read replies aloud": "朗读回复",
+  "Add a voice": "添加语音",
+  "Replies still appear as text.": "回复仍会以文字显示。",
+  "With a voice on {computer}": "使用{computer}上的语音",
+  "Reading voice": "朗读语音",
+  "Hear a sample": "试听",
+  "The voice stopped working": "语音无法使用了",
+  Playing: "正在播放",
+  Preview: "预览",
+  "Opensky ignores the microphone while it reads. Press Stop to cut in.":
+    "朗读时 Opensky 会忽略麦克风。要打断，请按“停止”。",
+  "Matches the language of the reply": "跟随回复的语言",
+  Slower: "较慢",
+  Faster: "较快",
+  "slower speed": "较慢语速",
+  "normal speed": "正常语速",
+  "faster speed": "较快语速",
+  "These voices are on {computer}. Nothing is sent. Loudness follows your system volume.":
+    "这些语音位于{computer}上。不会发送任何内容。音量随系统音量。",
 };
 
 const traditionalChinese = {
@@ -2776,6 +2825,30 @@ const traditionalChinese = {
     "本機模型超過 {seconds} 秒仍未回覆。請改用較小的模型或縮短請求。",
   "Choose an installed Ollama model with vision support.":
     "請從已安裝的 Ollama 模型中選擇能看懂螢幕內容的模型。",
+  "Code left out.": "已略過程式碼。",
+  "Getting the voice ready…": "正在準備語音…",
+  "Reading aloud": "正在朗讀",
+  "This is how replies will sound.": "回覆聽起來是這樣的。",
+  "{computer} has no voice for {language}": "{computer}上沒有{language}語音",
+  "Read replies aloud": "朗讀回覆",
+  "Add a voice": "新增語音",
+  "Replies still appear as text.": "回覆仍會以文字顯示。",
+  "With a voice on {computer}": "使用{computer}上的語音",
+  "Reading voice": "朗讀語音",
+  "Hear a sample": "試聽",
+  "The voice stopped working": "語音無法使用了",
+  Playing: "正在播放",
+  Preview: "預覽",
+  "Opensky ignores the microphone while it reads. Press Stop to cut in.":
+    "朗讀時 Opensky 會忽略麥克風。要打斷，請按「停止」。",
+  "Matches the language of the reply": "依回覆的語言",
+  Slower: "較慢",
+  Faster: "較快",
+  "slower speed": "較慢語速",
+  "normal speed": "正常語速",
+  "faster speed": "較快語速",
+  "These voices are on {computer}. Nothing is sent. Loudness follows your system volume.":
+    "這些語音位於{computer}上。不會傳送任何內容。音量跟隨系統音量。",
 };
 
 const translations = {
