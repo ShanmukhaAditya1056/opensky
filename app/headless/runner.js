@@ -13,7 +13,7 @@ const { wheelRest } = require("../pointer");
 const { createOpen } = require("./open");
 
 // Both need Electron (desktop capture and the image clipboard).
-const unsupported = ["copy_region", "record"];
+const unsupported = ["close", "copy_region", "record"];
 const marks = ["label", "box", "line"];
 
 function toScreen(bounds, { x, y }) {

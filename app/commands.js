@@ -1,6 +1,7 @@
 const { quickCommand, withoutTrailingPunctuation } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
+const { closable } = require("./close-app");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
@@ -34,6 +35,7 @@ const aliases = {
   "microsoft excel": "excel",
   "microsoft teams": "teams",
   "visual studio code": "vscode",
+  "antigravity ide": "antigravity",
   "vs code": "vscode",
   finder: "files",
   "file explorer": "files",
@@ -54,6 +56,10 @@ function appName(text) {
 // Keep the initial instructions and first-call correction in sync.
 const openHint =
   "Use open only for listed app and folder names. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, open browser, press primary+l, type its address and press enter.";
+const closeHint =
+  "Use close only for these apps: " +
+  closable.join(", ") +
+  ". For a tab or anything else, use its shortcut or button.";
 const shortcutHint =
   "Use press for one key or chord such as down, enter, primary+l or primary+c. Modifiers (primary for Cmd or Ctrl, ctrl, alt, shift, meta) cannot be pressed alone.";
 
@@ -196,6 +202,12 @@ function local(input, language, platform = process.platform) {
     )
       return { action: "open", text: name };
   }
+  // “Close this” and “close tab” aren't apps, so they stay with the AI.
+  const close = /^(?:close|quit) (?:(?:my|the) )?([a-z ]+?)(?: app)?$/.exec(
+    text,
+  );
+  if (platform === "win32" && close && closable.includes(appName(close[1])))
+    return { action: "close", text: appName(close[1]) };
   const step = shortcut(text, platform);
   if (step) return step;
   // Keep punctuation keys (press primary+.) intact and accept key aliases.
@@ -286,6 +298,7 @@ class LocalCommands {
 }
 const actions = [
   "open",
+  "close",
   "move",
   "click",
   "double_click",
@@ -311,7 +324,7 @@ const longPause =
 const tool = {
   type: "function",
   name: "desktop",
-  description: `Perform 1–${maxSteps} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. For copy_region give x, y, w and h of the requested image. To copy text, use the app's Copy command. Inspect the new screen before the next batch.`,
+  description: `Perform 1–${maxSteps} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. For copy_region give x, y, w and h of the requested image. To copy text, use the app's Copy command. Inspect the new screen before the next batch.${process.platform === "win32" ? ` To close one of these apps, use close with its name, never keys or a click: ${closable.join(", ")}.` : ""}`,
   parameters: {
     type: "object",
     required: ["steps"],
@@ -324,7 +337,13 @@ const tool = {
           type: "object",
           required: ["action", "effect"],
           properties: {
-            action: { type: "string", enum: actions },
+            action: {
+              type: "string",
+              // Only Windows can close an app by name.
+              enum: actions.filter(
+                (a) => a !== "close" || process.platform === "win32",
+              ),
+            },
             x: number,
             y: number,
             w: number,
@@ -499,7 +518,7 @@ function validate(steps) {
       );
     const { action: a, x, y, w, h } = s;
     if (
-      ["open", "type", "press", "label"].includes(a) &&
+      ["open", "close", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw new InvalidPlan(
@@ -510,6 +529,12 @@ function validate(steps) {
       const name = appName(s.text);
       if (!appNames.includes(name))
         throw new UnsupportedCommand("Unsupported app", openHint);
+      s.text = name;
+    }
+    if (a === "close") {
+      const name = appName(s.text);
+      if (!closable.includes(name))
+        throw new UnsupportedCommand("Unsupported app", closeHint);
       s.text = name;
     }
     if (a === "press") {
@@ -556,7 +581,7 @@ function validate(steps) {
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
+  ["type", "press", "scroll", "open", "close"].includes(s.action);
 // The result of a click, scroll or app change cannot be the picture used to
 // choose a subsequent point. So a plan runs up to that click, and the AI looks
 // again before it decides about the rest.

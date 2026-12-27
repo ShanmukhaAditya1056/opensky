@@ -1807,3 +1807,20 @@ test("asking to open an app launches it, also when Gemini tries to click", async
   });
   assert.deepEqual(actions, [[{ action: "open", text: "chrome" }]]);
 });
+
+test("asking to close an app never sends keys to the window in front", async (t) => {
+  const { bot, actions } = setup(t);
+  await start(bot);
+  await bot.ask("Close Edge");
+  await bot.receive({
+    calls: [
+      {
+        ...call,
+        args: {
+          steps: [{ action: "press", text: "primary+w", effect: "none" }],
+        },
+      },
+    ],
+  });
+  assert.deepEqual(actions, [[{ action: "close", text: "edge" }]]);
+});

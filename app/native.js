@@ -163,6 +163,29 @@ function windows() {
   const system = ffi.load("kernel32.dll");
   const opened = system.func("void *OpenProcess(uint32_t, int, uint32_t)");
   const close = system.func("int CloseHandle(void *)");
+  const image = system.func(
+    "int QueryFullProcessImageNameW(void *, uint32_t, void *, _Inout_ uint32_t *)",
+  );
+  const post = lib.func(
+    "int PostMessageW(void *, uint32_t, uintptr_t, intptr_t)",
+  );
+  const titled = lib.func("int GetWindowTextLengthW(void *)");
+  // The file name of a program, such as msedge.exe. Empty if Windows won't say.
+  const programOf = (pid) => {
+    const process = opened(0x1000, 0, pid);
+    if (!process) return "";
+    try {
+      const path = Buffer.alloc(2048);
+      const size = [1024];
+      if (!image(process, 0, path, size)) return "";
+      return path
+        .toString("utf16le", 0, size[0] * 2)
+        .split("\\")
+        .at(-1);
+    } finally {
+      close(process);
+    }
+  };
   const security = ffi.load("advapi32.dll");
   const tokenOf = security.func(
     "int OpenProcessToken(void *, uint32_t, _Out_ void **)",
@@ -321,6 +344,23 @@ function windows() {
       }
       return null;
     },
+    // Every app window, the top one first, also a minimized one.
+    openWindows() {
+      const found = [];
+      let window = highest(null);
+      for (let i = 0; window && i < 1000; i++, window = below(window, 2)) {
+        // Hidden, on another desktop, a tool window, owned or without a title.
+        if (!visible(window) || cloaked(window) || below(window, 4)) continue;
+        if (long(window, -20) & 0x80 || !titled(window)) continue;
+        const pid = Buffer.alloc(4);
+        owner(window, pid);
+        const id = pid.readUInt32LE();
+        if (id !== process.pid) found.push({ window, program: programOf(id) });
+      }
+      return found;
+    },
+    // The same as pressing its ✕.
+    askToClose: (window) => !!post(window, 0x0010, 0, 0),
     // The empty desktop. It covers every display.
     desktop: (window) =>
       !!window && /^(?:Progman|WorkerW)$/.test(className(window)),

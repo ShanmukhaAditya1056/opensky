@@ -65,6 +65,7 @@ const {
 } = require("./commands");
 const { saveFile } = require("./save-file");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
+const { closeApp } = require("./close-app");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -2984,6 +2985,16 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       }
       await verify();
       if (guard.unverified) break;
+      continue;
+    }
+    if (a === "close") {
+      if (!driver.openWindows) throw Error("Unsupported action");
+      await check();
+      signal.throwIfAborted();
+      const { label, open, asked } = closeApp(s.text, driver);
+      if (!open) throw Error(tr("{name} isn’t open.", { name: label }));
+      if (!asked) throw Error(tr("Could not close {name}.", { name: label }));
+      if (!localOnly) result = "Asked " + label + " to close.";
       continue;
     }
     if (a === "wait") {

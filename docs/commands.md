@@ -112,6 +112,12 @@ Check the steps below the bar. You can edit the whole command before you save it
 | `open whatsapp` · `open teams` | On Windows, Opensky opens the packaged version registered for your account. |
 | `open downloads` · `open my pictures folder` | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names. |
 
+## Close an app
+
+On Windows, `close Edge` asks Microsoft Edge to close, also when it’s behind the window you’re using. It works for Edge, Chrome, VS Code, Antigravity, Word, Excel, Notepad, Spotify, Slack, Discord, Teams and WhatsApp. `quit` works too.
+
+It’s the same as pressing the app’s ✕. No question comes first. If the app has two windows, the top one closes, so say it again for the next. If the app asks about unsaved work or open tabs, answer it yourself. A request such as `close this tab` still goes to your AI.
+
 ## Move around
 
 | Type | What happens |

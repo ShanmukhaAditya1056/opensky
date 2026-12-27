@@ -190,6 +190,7 @@ const commands =
 // Whether a key closes a window, a tab or an app. The window underneath then
 // has the keyboard, so the same key again would close that one too.
 function closes(step, platform = process.platform) {
+  if (step.action === "close") return true;
   if (step.action !== "press") return false;
   const modifiers = step.text.toLowerCase().split("+");
   const key = modifiers.pop();

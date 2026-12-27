@@ -472,6 +472,8 @@ const korean = {
   "Stopped. Press Esc again to hide.":
     "중지했습니다. 숨기려면 Esc를 다시 누르세요.",
   "Opening {name}": "{name} 여는 중",
+  "{name} isn’t open.": "{name} 앱이 열려 있지 않습니다.",
+  "Could not close {name}.": "{name} 앱을 닫을 수 없습니다.",
   "Saved to Movies": "‘동영상’ 폴더에 저장됨",
   "Saved to Videos": "‘비디오’ 폴더에 저장됨",
   "Choose a connection in Settings and save before sharing your screen.":
@@ -1409,6 +1411,8 @@ const simplifiedChinese = {
   "Turn on access": "打开权限",
   "Stopped. Press Esc again to hide.": "已停止。再按一次 Esc 可隐藏。",
   "Opening {name}": "正在打开 {name}",
+  "{name} isn’t open.": "{name} 没有打开。",
+  "Could not close {name}.": "无法关闭 {name}。",
   "Saved to Movies": "已存储到“影片”文件夹",
   "Saved to Videos": "已保存到“视频”文件夹",
   "Didn’t catch that. Try again?": "没有听清。再说一次？",
@@ -2383,6 +2387,8 @@ const traditionalChinese = {
   "Turn on access": "開啟權限",
   "Stopped. Press Esc again to hide.": "已停止。再按一次 Esc 可隱藏。",
   "Opening {name}": "正在開啟 {name}",
+  "{name} isn’t open.": "{name} 沒有開啟。",
+  "Could not close {name}.": "無法關閉 {name}。",
   "Saved to Movies": "已儲存到「影片」資料夾",
   "Saved to Videos": "已儲存到「影片」資料夾",
   "Didn’t catch that. Try again?": "沒有聽清楚。再說一次？",
