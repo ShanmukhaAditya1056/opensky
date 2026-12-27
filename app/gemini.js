@@ -394,7 +394,9 @@ class Gemini {
     const step = local(text, this.language);
     const newTab = step?.action === "press" && step.text === "primary+t";
     turn.builtin =
-      step?.action === "scroll" || newTab || /^press space$/i.test(text)
+      ["scroll", "open"].includes(step?.action) ||
+      newTab ||
+      /^press space$/i.test(text)
         ? step
         : null;
     turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(
@@ -592,7 +594,12 @@ class Gemini {
     if (single) {
       const first = batches[0][0];
       if (turn.builtin) {
-        if (first.action !== turn.builtin.action)
+        // Opening by name needs no picture, so it replaces whatever was sent.
+        // A click on an icon can miss, or stop when the screen changes.
+        if (
+          turn.builtin.action !== "open" &&
+          first.action !== turn.builtin.action
+        )
           throw Error("Action did not match the spoken command.");
         // Correct the command without dropping a reason to ask for review.
         const step = { ...turn.builtin };

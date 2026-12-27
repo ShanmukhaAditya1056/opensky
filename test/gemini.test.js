@@ -1792,3 +1792,18 @@ test("Gemini pauses after 20 rounds instead of calling it a failure", async (t) 
   assert.equal(actions.length, 20);
   assert.deepEqual(errors, [longPause]);
 });
+
+test("asking to open an app launches it, also when Gemini tries to click", async (t) => {
+  const { bot, actions } = setup(t);
+  await start(bot);
+  await bot.ask("Open Google Chrome");
+  await bot.receive({
+    calls: [
+      {
+        ...call,
+        args: { steps: [{ action: "click", x: 10, y: 20, effect: "none" }] },
+      },
+    ],
+  });
+  assert.deepEqual(actions, [[{ action: "open", text: "chrome" }]]);
+});
