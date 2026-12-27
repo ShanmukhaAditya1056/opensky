@@ -129,7 +129,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 | `open` | Opens an app or one of five folders | Only names on [the list](app/commands.js). Nothing else can be started |
 | `move` | Points the mouse somewhere, for menus that open on hover | Inside the shared screen |
 | `click`, `double_click`, `right_click` | Clicks | Inside the shared screen |
-| `scroll` | Scrolls up or down | An integer from −3,000 to 3,000. Positive scrolls down. An invalid amount stops the whole batch before the first action. |
+| `scroll` | Scrolls up or down | An integer from −3,000 to 3,000. Positive scrolls down. One AI scroll moves at most 360, and a longer one is cut to that. An invalid amount stops the whole batch before the first action. |
 | `press` | Presses keys, such as Command + C | Only keys on a fixed list |
 | `type` | Types text | 5,000 characters |
 | `label`, `box`, `line` | Points something out to you | They never click |
@@ -437,6 +437,12 @@ When detecting the start of a local request, Opensky limits how much a short noi
 
 **Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
 
+**Hearing the replies.** Turn on **Settings → Voice → Read replies aloud** and Opensky reads each finished reply with a voice that’s installed on your computer. It’s off until you turn it on. Under **Reading voice** you choose a voice and one of three speeds. **Automatic** picks a voice for the language of the reply. Only voices that your computer reports as local are used. If none can read the language, Settings says so and replies stay on screen.
+
+While a reply is read, Opensky ignores the microphone, so you can’t interrupt by voice. Press **Stop**, or Esc with the bar focused. As always, **Stop** also ends listening. The reply stays on screen.
+
+Code blocks, web addresses past the site’s name, emoji and formatting marks aren’t read. Text that looks like a key or another long code is left out too, but don’t rely on that to catch every secret. Very long replies are read up to about 5,000 characters. A screen reader may announce a reply while Opensky reads it.
+
 ### Rules
 
 | Rule | What must stay true |
@@ -457,6 +463,8 @@ When detecting the start of a local request, Opensky limits how much a short noi
 | **VOICE-14** | On **Automatic**, you can change languages from one request to the next. The languages your computer is set to only decide when it isn’t clear which one you spoke. A language chosen in Settings is always the one that’s used. |
 | **VOICE-15** | One spoken request can last up to 2 minutes. If you’re still talking then, Opensky sends what it has. The rest isn’t used until you pause, so it can’t cancel your request. **Stop** and Esc always work. |
 | **VOICE-16** | If Opensky can’t use the microphone, because none is connected, the system blocks it or another app keeps it, the bar says so in your language and you can still type. Opening the bar says it once, not every time. Pressing the microphone always does. |
+| **VOICE-17** | Replies are read only after you turn that on, only when they’re finished, and only with a voice that says it’s on this computer. Without one, nothing is read. |
+| **VOICE-18** | While a reply is read, no microphone sound goes to speech recognition or to an AI, and none is kept for later. The reading stops before Opensky asks you anything, when you press **Stop** and when something new starts. |
 
 ### Screens
 
@@ -470,9 +478,22 @@ When detecting the start of a local request, Opensky limits how much a short noi
 <td align="center" width="33%"><img src="design/screens/settings-language.jpg" width="280" alt="Language"><br>Language<br><code>settings-language</code></td>
 <td align="center" width="33%"><img src="design/screens/off-mic-later.jpg" width="280" alt="Microphone turned off later"><br>Microphone turned off later<br><code>off-mic-later</code></td>
 </tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-voice-read.jpg" width="280" alt="Reading replies aloud"><br>Reading replies aloud<br><code>settings-voice-read</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-voice-sample.jpg" width="280" alt="Hearing a sample"><br>Hearing a sample<br><code>settings-voice-sample</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-reading.jpg" width="280" alt="Reading voice"><br>Reading voice<br><code>settings-reading</code></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-voice-silent.jpg" width="280" alt="No voice on this computer"><br>No voice on this computer<br><code>settings-voice-silent</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-voice-broken.jpg" width="280" alt="The voice stopped"><br>The voice stopped<br><code>settings-voice-broken</code></td>
+<td align="center" width="33%"><img src="design/screens/bar-reading-soon.jpg" width="280" alt="Getting ready to read"><br>Getting ready to read<br><code>bar-reading-soon</code></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/bar-reading.jpg" width="280" alt="Reading a reply"><br>Reading a reply<br><code>bar-reading</code></td>
+</tr>
 </table>
 
-**Code and tests.** [audio.js](app/audio.js) reads the microphone, [speech.js](app/speech.js) notices where a sentence starts and ends, and [whisper.js](app/whisper.js) runs the speech program. [local-services.js](app/local-services.js) talks to it. Tests: [whisper](test/whisper.test.js), [early transcription](test/early-transcription.test.js), [local services](test/local-services.test.js). [check-voice.js](scripts/check-voice.js) measures how well it hears spoken requests in a quiet and a noisy room.
+**Code and tests.** [audio.js](app/audio.js) reads the microphone, [speech.js](app/speech.js) notices where a sentence starts and ends, and [whisper.js](app/whisper.js) runs the speech program. [local-services.js](app/local-services.js) talks to it. [speaker.js](app/speaker.js) reads replies aloud. Tests: [whisper](test/whisper.test.js), [early transcription](test/early-transcription.test.js), [local services](test/local-services.test.js), [reading aloud](test/speaker.test.js). [check-voice.js](scripts/check-voice.js) measures how well it hears spoken requests in a quiet and a noisy room.
 
 ## Built-in commands
 
@@ -656,7 +677,7 @@ On a Mac, the part of Opensky that checks where keys go starts when the bar open
 | **ACT-12** | When Opensky knows which Mac or Windows app a launch will bring forward, it waits for that app and checks again before the next input. A different app coming forward can’t release the input. |
 | **ACT-13** | Each model response can use its screen once. A newer observation or Stop invalidates the previous one, even if the pixels match. A click after a click, typing, shortcut, scroll or app launch needs a new view, so a batch with one runs only up to it (RUN-2). Reject any other invalid batch as a whole before input. For the first spoken action in Gemini Live, compare the target with the picture available when the request began, even if newer video has arrived. If Google’s answer got lost and Opensky asked again, that’s the picture it asked with. |
 | **ACT-14** | With **Share button names** on, a full view can include up to 48 one-use references. A click by reference must be the only step, with no coordinates. Recheck the original control after approval and just before input. A missing, ambiguous, changed or unsupported target stops the action. Never retry it as a click at a point. On a Mac and on X11, the list already says which buttons only react to the mouse. The pointer clicks those like a link, with the same last check. |
-| **ACT-15** | After an AI scroll, look for movement in the requested direction near the pointer. Something around the pointer must take part in it. On Linux, check for Stop and a change of window before and after each result capture. Where the mouse goes after the scroll doesn’t matter. After typing, check the field when its location is known. An unrelated change elsewhere cannot confirm either action. Check late results without sending the input again. |
+| **ACT-15** | After an AI scroll, look for movement in the requested direction near the pointer. Something around the pointer must take part in it. So that the pictures still overlap, each AI scroll moves at most 360, about 300 pixels in a browser, and the AI scrolls again after looking. A command you type or say keeps its own distance. In a live conversation with Google, the same scroll can follow once the screen showed that the last one moved the page. On Linux, check for Stop and a change of window before and after each result capture. Where the mouse goes after the scroll doesn’t matter. After typing, check the field when its location is known. An unrelated change elsewhere cannot confirm either action. Check late results without sending the input again. |
 | **ACT-16** | Repeated or alternating ineffective actions pause the request. A scroll that changed much around the pointer, but that Opensky can’t measure, isn’t confirmed. The AI may still scroll on, up to six times in a row, or finish with its answer. A workflow and a lesson stop there. Give a specific next step. An app can react late. If its result shows in a later picture, it counts. If the AI finishes and nothing shows for its last step yet, Opensky looks again for up to a second before it asks **Did that work?**. That sends no input and no picture. Where Opensky can count your own clicks and keys, a change after one of them doesn’t count, because it can be yours. That’s also so for text in the same box and a page that moved. A click counts too if the rest of its window changed and came to rest, so the AI can click “next month” three times. For the same click again, you can’t have clicked or pressed a key meanwhile (on X11, moved the mouse either), and the AI must have said that the click has no lasting effect (RUN-2). Where nothing tells what you did, as on Hyprland, the same click pauses. A control that didn’t confirm its state, a workflow and a lesson keep their stricter check. **Look again** can inspect the result of a model request but cannot replay input. A local workflow or number stays local. |
 | **ACT-17** | One window only checks the same window before and after capture and before input. Only native button presses, plain text, navigation keys, waits and marks are eligible. Keep live sharing, global shortcuts, pointer fallback, recording and copying out of this mode. |
 | **ACT-18** | A step that wasn’t sent because its picture changed can be decided again by the AI, never sent again by Opensky itself. That needs a calm screen or one that never is, a new picture and the same checks, at most twice in a row. For text or a key, a click or another key that works in between doesn’t start the count again. A different window or box, your own click or key before typing, a step you allowed, a named reference, a workflow, **One window only** and Stop still end it, also while Opensky waits for calm. A key you press right after Opensky’s own click into a box doesn’t. The AI looks again and can choose that click once more, which counts as one of the two. This isn’t possible for a button that the app names. If nobody knows which window has the keyboard, or after a click that wasn’t sent, no text goes out before a new click or app launch, and no key such as Enter. Keys that only move around still work. If the AI ends without a word after that, or after Opensky held text back because you clicked something else, Opensky doesn’t call it done. |

@@ -33,6 +33,33 @@ let prefs,
 const video = document.createElement("video");
 video.muted = true;
 
+// Replies read aloud. See speaker.js.
+const speaker = new Speaker({
+  synth: globalThis.speechSynthesis,
+  Utterance: globalThis.SpeechSynthesisUtterance,
+  changed: speakingChanged,
+});
+function speakingChanged() {
+  // Words half heard before the reading began mustn't become a request.
+  if (speaker.state === "soon" && voice) sky.send("reading");
+  // Settings shows the state of its sample, and which voices there are.
+  if (!$("settings").hidden && ["voice", "reading"].includes(page))
+    return applyPrefs(prefs);
+  refresh();
+  announce(said);
+}
+function readAloud(text) {
+  speaker.say(text, {
+    voice: prefs.readVoice,
+    rate: prefs.readRate,
+    lang: input.lang,
+    locale: prefs.locale,
+    code: tr("Code left out."),
+  });
+}
+globalThis.addEventListener?.("pagehide", () => speaker.stop());
+globalThis.speechSynthesis?.addEventListener("voiceschanged", speakingChanged);
+
 // The window is transparent, so it must never be larger than what is drawn.
 // Grow it before the bar grows and shrink it after, or the edges are cut off.
 let size = { width: 240, height: 42 },
@@ -86,16 +113,21 @@ function announce(text) {
 function refresh() {
   const typed = !!input.value.trim();
   const idle = mode === "idle";
+  const speaking = $("settings").hidden && !!speaker.state;
   const running =
-    voice || busy || ["listening", "working", "waiting"].includes(mode);
+    speaking ||
+    voice ||
+    busy ||
+    ["listening", "working", "waiting"].includes(mode);
   const recording = mode === "recording";
   panel.classList.toggle(
     "wide",
     idle && (over || typed || !$("settings").hidden),
   );
-  panel.classList.toggle("listening", mode === "listening");
-  panel.classList.toggle("heard", mode === "listening" && !!said);
-  input.hidden = !idle;
+  const listening = mode === "listening" && !speaking;
+  panel.classList.toggle("listening", listening);
+  panel.classList.toggle("heard", listening && !!said);
+  input.hidden = !idle || speaking;
   const hasReply = !$("sheet").hidden && $("sheet").dataset.kind === "reply";
   input.placeholder = lesson
     ? lesson.editor
@@ -107,18 +139,24 @@ function refresh() {
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);
-  $("words").hidden = idle || (mode === "listening" && !said);
-  $("words").textContent = said;
+  $("words").hidden = !speaking && (idle || (listening && !said));
+  $("words").textContent = speaking
+    ? tr(
+        speaker.state === "soon" ? "Getting the voice ready…" : "Reading aloud",
+      )
+    : said;
   $("rec").hidden = !recording;
-  $("wave").hidden = mode !== "listening";
-  $("gear").hidden = !idle || !!prefs?.wayland;
+  $("wave").hidden = !listening;
+  $("gear").hidden = !idle || speaking || !!prefs?.wayland;
   const open = !$("settings").hidden;
   $("gear").replaceChildren(draw(open ? "close" : "gear"));
   $("gear").title = tr(open ? "Close" : "Settings");
   $("gear").setAttribute("aria-label", $("gear").title);
   $("carry").hidden = mode !== "paused";
-  $("mark").hidden = !["working", "done"].includes(mode);
-  $("mark").className = "st " + (mode === "done" ? "ok" : "go");
+  $("mark").hidden = speaking
+    ? speaker.state !== "soon"
+    : !["working", "done"].includes(mode);
+  $("mark").className = "st " + (mode === "done" && !speaking ? "ok" : "go");
   $("stop").hidden = !(running || recording || lesson);
   // Typing works without a microphone. The button then sends what's written.
   const voiceOff =
@@ -153,6 +191,7 @@ function answerUpdate(action = "dismiss") {
   updateRequest = undefined;
 }
 function closeSheet() {
+  speaker.stop();
   answerUpdate();
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
@@ -160,6 +199,7 @@ function closeSheet() {
 }
 function openSheet(kind, ...nodes) {
   // A replacement can arrive without first closing the old sheet.
+  if (kind !== "reply") speaker.stop();
   answerUpdate();
   if (!$("settings").hidden) closeSettings();
   $("sheet").replaceChildren(...nodes.filter(Boolean));
@@ -323,7 +363,9 @@ function finish({ kind, text, notice: problem }) {
   if (kind === "reply") {
     show(voice ? "listening" : "idle");
     showReply(text);
-    return announce(withoutMarks(text));
+    announce(withoutMarks(text));
+    if (prefs?.readReplies) readAloud(text);
+    return;
   }
   show("done", text);
   doneTimer = setTimeout(() => {
@@ -364,6 +406,7 @@ function releaseDisplay() {
   current?.getTracks().forEach((t) => t.stop());
 }
 function reset() {
+  speaker.stop();
   version++;
   releaseDisplay();
   clearTimeout(audioTimer);
@@ -446,7 +489,8 @@ async function startVoice(automatic, trialId) {
       refresh();
     }
     wave.set(loudness(data));
-    sky.send("audio", data);
+    // Not while a reply is read: it would hear itself, and could act on it.
+    if (!speaker.muted) sky.send("audio", data);
   };
   context
     .createMediaStreamSource(stream)
@@ -548,7 +592,10 @@ closeReply.onclick = () => {
   refresh();
   sky.send("hide");
 };
-$("stop").onclick = () => sky.send("stop");
+$("stop").onclick = () => {
+  speaker.stop();
+  sky.send("stop");
+};
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
@@ -580,6 +627,7 @@ document.onkeydown = (e) => {
   }
   if (e.key !== "Escape") return typeInstead(e);
   if (!$("settings").hidden) settingsBack();
+  else if (speaker.state) $("stop").onclick();
   else if (lesson) sky.send("stop");
   else if (!$("sheet").hidden) {
     const { kind } = $("sheet").dataset;
@@ -871,6 +919,7 @@ sky.on("ui", async (name, data) => {
     case "answering": {
       clearTimeout(startErrorTimer);
       // A reply that is still being written.
+      speaker.stop();
       mode = "working";
       said = tr("Answering");
       showReply(data);
@@ -911,6 +960,10 @@ sky.on("ui", async (name, data) => {
       break;
     case "reset":
       reset();
+      break;
+    case "hidden":
+      // Nothing is read from a bar nobody can see.
+      speaker.stop();
       break;
     case "release":
       // A previous task can finish while the microphone is opening.

@@ -1152,6 +1152,36 @@ test("a fresh tool ID cannot repeat a desktop input within a turn, but the next 
   assert.equal(actions.length, 2);
 });
 
+test("a long way takes equal scrolls, each after the screen showed the last one moved", async (t) => {
+  const { bot, actions, answers } = setup(t);
+  let result =
+    "The screen changed. Check the result in the new image before continuing.";
+  bot.act = async (steps) => {
+    actions.push(steps);
+    return result;
+  };
+  const ws = await start(bot);
+  const scroll = async (id) => {
+    const step = { action: "scroll", effect: "none", dy: 360 };
+    ws.message({
+      toolCall: {
+        functionCalls: [{ id, name: "desktop", args: { steps: [step] } }],
+      },
+    });
+    await flush();
+    ws.message({ serverContent: { turnComplete: true } });
+  };
+  await bot.ask("Show question 15");
+  for (const id of ["a", "b", "c", "d"]) await scroll(id);
+  assert.equal(actions.length, 4);
+  assert.equal(answers.length, 0);
+  // One that didn't move the page is still never sent twice.
+  result = "Could not verify scrolling in the requested direction.";
+  await scroll("e");
+  await scroll("f");
+  assert.equal(actions.length, 5);
+});
+
 test("an input that wasn't sent can follow again, and a built-in one is never called done", async (t) => {
   const { bot, actions, answers, errors } = setup(t);
   let sent = false;

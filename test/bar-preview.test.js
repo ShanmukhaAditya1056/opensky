@@ -140,8 +140,21 @@ function loadBar(options = {}) {
       sandbox.closeSheet();
     },
   };
-  const source = fs.readFileSync(path.join(__dirname, "../app/bar.js"), "utf8");
-  vm.runInNewContext(source, sandbox, { filename: "bar.js" });
+  if (options.synth) {
+    sandbox.speechSynthesis = options.synth;
+    sandbox.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+  }
+  const windowEvents = {};
+  sandbox.addEventListener = (type, fn) => (windowEvents[type] = fn);
+  vm.createContext(sandbox);
+  for (const name of ["speaker.js", "bar.js"]) {
+    const file = path.join(__dirname, "../app", name);
+    vm.runInContext(fs.readFileSync(file, "utf8"), sandbox, { filename: name });
+  }
   if (options.settings) {
     sandbox.window = new EventTarget();
     sandbox.document.addEventListener = () => {};
@@ -172,6 +185,8 @@ function loadBar(options = {}) {
     // The two buttons under a message.
     buttons: () => get("sheet").children.at(-1).children,
     ui: (name, data) => emit(name, data),
+    run: (code) => vm.runInContext(code, sandbox),
+    fire: (type) => windowEvents[type](),
     key: (event) => sandbox.document.onkeydown(event),
     submit: () => get("command").onsubmit({ preventDefault() {} }),
   };
@@ -1374,4 +1389,131 @@ test("pointing at the bar shows Settings without moving the microphone", async (
   get("prompt").value = "scroll down";
   get("prompt").oninput();
   assert.equal(bar.style.width, "320px");
+});
+
+function fakeVoice() {
+  const synth = {
+    spoken: [],
+    cancels: 0,
+    getVoices: () => [
+      { name: "Zira", lang: "en-US", localService: true, voiceURI: "Zira" },
+    ],
+    speak: (part) => synth.spoken.push(part),
+    cancel: () => synth.cancels++,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  return synth;
+}
+async function reading(t, readReplies = true, options) {
+  const synth = fakeVoice();
+  const bar = loadBar({ synth, ...options });
+  t.after(() => bar.ui("reset"));
+  bar.run(`prefs = { readReplies: ${readReplies}, locale: "en-US" }`);
+  const block = () =>
+    bar.processors[0].port.onmessage({ data: new ArrayBuffer(960) });
+  await bar.ui("listen");
+  await new Promise(setImmediate);
+  block();
+  await bar.ui("end", { kind: "reply", text: "Over budget." });
+  await new Promise(setImmediate);
+  const sent = () => bar.sent.map(([name]) => name);
+  return { ...bar, synth, block, sent };
+}
+
+test("a reply stays silent until reading replies is turned on", async (t) => {
+  const { synth, block, sent, get } = await reading(t, false);
+  assert.equal(synth.spoken.length, 0);
+  block();
+  assert.deepEqual(sent(), ["audio", "audio"]);
+  assert.equal(get("stop").hidden, false);
+  assert.equal(get("words").hidden, true);
+});
+
+test("nothing the microphone hears is sent while a reply is read", async (t) => {
+  const { synth, block, sent, get, text } = await reading(t);
+  assert.equal(synth.spoken[0].text, "Over budget.");
+  assert.deepEqual(sent(), ["audio", "reading"]);
+  assert.equal(text("words"), "Getting the voice ready…");
+  assert.equal(get("mark").hidden, false);
+  synth.spoken[0].onstart();
+  assert.equal(text("words"), "Reading aloud");
+  assert.equal(get("mark").hidden, true);
+  assert.equal(get("prompt").hidden, true);
+  assert.equal(get("wave").hidden, true);
+  assert.equal(get("stop").hidden, false);
+  assert.equal(get("sheet").hidden, false);
+  block();
+  assert.deepEqual(sent(), ["audio", "reading"]);
+  synth.spoken[0].onend();
+  // The last of the sound is still in the room.
+  block();
+  assert.deepEqual(sent(), ["audio", "reading"]);
+  assert.equal(get("words").hidden, true);
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  block();
+  assert.deepEqual(sent(), ["audio", "reading", "audio"]);
+});
+
+for (const [name, interrupt] of [
+  ["Stop", ({ get }) => get("stop").onclick()],
+  ["Escape", ({ key }) => key({ key: "Escape" })],
+  ["a question to approve", ({ ui }) => ui("review", true)],
+  ["a new step", ({ ui }) => ui("status", "Looking")],
+  ["a problem", ({ ui }) => ui("end", { kind: "notice", notice: {} })],
+  ["a new answer", ({ ui }) => ui("answering", "Under")],
+  ["a reset", ({ ui }) => ui("reset")],
+  ["a hidden bar", ({ ui }) => ui("hidden")],
+  ["closing the window", ({ fire }) => fire("pagehide")],
+])
+  test(`${name} ends the reading at once`, async (t) => {
+    const bar = await reading(t);
+    bar.synth.spoken[0].onstart();
+    const cancels = bar.synth.cancels;
+    await interrupt(bar);
+    assert(bar.synth.cancels > cancels);
+    assert.equal(bar.run("speaker.state"), "");
+    bar.synth.spoken[0].onend();
+    assert.equal(bar.synth.spoken.length, 1);
+  });
+
+function countedMicrophone() {
+  const mic = { opened: 0, stopped: 0 };
+  const track = { onended: null, stop: () => mic.stopped++ };
+  mic.getUserMedia = async () => {
+    mic.opened++;
+    return { getAudioTracks: () => [track], getTracks: () => [track] };
+  };
+  return mic;
+}
+for (const [name, finish] of [
+  ["finishing", (part) => part.onend()],
+  ["an engine error", (part) => part.onerror({ error: "synthesis-failed" })],
+])
+  test(`listening carries on after ${name}, on the same microphone`, async (t) => {
+    const mic = countedMicrophone();
+    const bar = await reading(t, true, { getUserMedia: mic.getUserMedia });
+    bar.synth.spoken[0].onstart();
+    bar.block();
+    finish(bar.synth.spoken[0]);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    bar.block();
+    // Nothing from during the reading is sent late.
+    assert.deepEqual(bar.sent(), ["audio", "reading", "audio"]);
+    assert.equal(mic.opened, 1);
+    assert.equal(mic.stopped, 0);
+  });
+
+test("reading a typed question's reply never opens the microphone", async (t) => {
+  const mic = countedMicrophone();
+  const synth = fakeVoice();
+  const bar = loadBar({ synth, getUserMedia: mic.getUserMedia });
+  t.after(() => bar.ui("reset"));
+  bar.run(`prefs = { readReplies: true, locale: "en-US" }`);
+  await bar.ui("end", { kind: "reply", text: "Over budget." });
+  await new Promise(setImmediate);
+  synth.spoken[0].onstart();
+  synth.spoken[0].onend();
+  assert.equal(mic.opened, 0);
+  assert.deepEqual(bar.sent, []);
 });

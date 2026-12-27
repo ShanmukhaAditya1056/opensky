@@ -24,6 +24,7 @@ const { liveModels } = require("./providers");
 const { untrusted } = require("./certificates");
 const { googleLocationError } = require("./trouble");
 const { ProxiedSocket } = require("./proxy");
+const { changed } = require("./controls/guard");
 
 const jpeg = "data:image/jpeg;base64,";
 const frameInterval = 1000;
@@ -676,6 +677,14 @@ class Gemini {
         turn.partly = results.some(({ response }) =>
           /\bnot sent\b/i.test(response.output),
         );
+      // A long way takes several equal scrolls. Once the screen showed that one
+      // moved it, the same call again is a new step and no resend.
+      if (
+        !repeat &&
+        batches.flat().every(({ action }) => action === "scroll") &&
+        results.every(({ response }) => response.output.includes(changed))
+      )
+        turn.previous = null;
       // The app already knows when an exact one-step request is complete.
       // Acknowledge it without asking the model to act or narrate again.
       if (single) {

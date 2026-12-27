@@ -28,7 +28,7 @@ Cite these by number in reviews.
 3. **Opensky picks, people can change it.** Show one recommendation, with “Suggested” on it. Keep the rest one level down. Nobody should have to know what a model is.
 4. **Ask only when a mistake would cost something.** Opening, finding, reading and filling in never ask. The question names the action, and the line under it shows exactly what will be sent, moved or paid. Silence means no.
 5. **Anything you can click, you can say,** except approving a payment or a deletion. Anything you can say, you can type. Any visible button can be reached with the keyboard.
-6. **Stop is always one step away** while Opensky is listening, working, recording or waiting. It’s a white circle in the same place every time.
+6. **Stop is always one step away** while Opensky is listening, working, recording, waiting or reading aloud. It’s a white circle in the same place every time.
 7. **Say where things go.** When a voice, screen, key or message leaves the computer, name who receives it on the same screen.
 8. **Whole rows are buttons.** If a row has a switch or a “Turn on”, clicking anywhere on it works, including the circle.
 9. **Small until needed.** The bar is 240 by 42. It grows only to show something, and shrinks back.
@@ -222,6 +222,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Setup with voice first and practice | Yes | – |
 | Dragging Opensky into System Settings | Built | Test with a signed app. **+** in the list works too |
 | Approval by voice | Yes | – |
+| Reading replies aloud | Yes | Listen on real Windows, macOS and Linux |
 | Asking only when it matters | Yes | – |
 | ChatGPT connector installed for you | Yes | Test on a computer that never had it |
 | Private AI on this computer | Yes | Measure on a Windows PC without a graphics card |

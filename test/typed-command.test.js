@@ -829,7 +829,7 @@ test("only verified provider actions enter a draft, with no prompt, frame or ans
     }
     async ask() {
       await this.callbacks.observe(frame, false);
-      await this.callbacks.bind(frame)([{ action: "scroll", dy: 413 }]);
+      await this.callbacks.bind(frame)([{ action: "scroll", dy: 313 }]);
       this.callbacks.done("Private model answer");
     }
     fail(message) {
@@ -871,7 +871,7 @@ test("only verified provider actions enter a draft, with no prompt, frame or ans
   await submit({}, "review workflow");
   assert.equal(
     submit.lesson()?.draft,
-    'save workflow reports ["scroll down 413"]',
+    'save workflow reports ["scroll down 313"]',
   );
   assert.doesNotMatch(submit.last().text, /Private/);
   submit.stop();
@@ -882,7 +882,7 @@ test("only verified provider actions enter a draft, with no prompt, frame or ans
   await submit({}, "Private task");
   assert.equal(submit.lesson(), null);
   assert.equal(submit.last().kind, "notice");
-  assert.deepEqual(scrolls, [413, 600, 413]);
+  assert.deepEqual(scrolls, [313, 600, 313]);
 });
 
 test("a different window or nested frame cannot submit a typed or browser command", async (t) => {

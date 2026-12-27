@@ -139,6 +139,110 @@ function hearing() {
     )
   );
 }
+// Reading replies aloud, with a voice on this computer.
+const rateNames = {
+  slower: "slower speed",
+  normal: "normal speed",
+  faster: "faster speed",
+};
+const languageTitle = (lang) => {
+  const [code] = String(lang).split(/[-_]/);
+  return new Intl.DisplayNames([prefs.locale || "en"], {
+    type: "language",
+  }).of(code);
+};
+const voiceFor = (lang) =>
+  pickVoice(speaker.voices(), prefs.readVoice, lang, prefs.locale);
+function playSample() {
+  if (speaker.state) return speaker.stop();
+  // In the language of the replies, not of this window: that's the voice that
+  // will read them, and the only one the page has checked is installed.
+  const lang = input.lang || prefs.locale;
+  const words = translate(language(lang), "This is how replies will sound.");
+  speaker.say(words, {
+    voice: prefs.readVoice,
+    rate: prefs.readRate,
+    lang,
+    locale: prefs.locale,
+  });
+}
+function readingRows() {
+  // The list can still be on its way. Draw the page again when it's here.
+  if (!speaker.loaded)
+    speaker.load().then(() => page === "voice" && applyPrefs(prefs));
+  const lang = input.lang || prefs.locale || "en";
+  if (speaker.synth && speaker.loaded && !voiceFor(input.lang)) {
+    const none = tr("{computer} has no voice for {language}", {
+      computer: here(),
+      language: languageTitle(lang),
+    });
+    return [
+      h(
+        ".ln",
+        null,
+        words(
+          tr("Read replies aloud"),
+          none[0].toUpperCase() + none.slice(1),
+          true,
+        ),
+        h(
+          "span.r",
+          null,
+          btn("sec.sm", tr("Add a voice"), () =>
+            sky.invoke("permissions", "voices").catch(fail),
+          ),
+        ),
+      ),
+      tip(tr("Replies still appear as text.")),
+    ];
+  }
+  const toggle = toggles(
+    tr("Read replies aloud"),
+    prefs.readReplies && tr("With a voice on {computer}", { computer: here() }),
+    prefs.readReplies,
+    attempt((on) => set("readReplies", on)),
+  );
+  if (!prefs.readReplies) return [toggle];
+  const chosen = speaker.voices().find((v) => v.voiceURI === prefs.readVoice);
+  const playing = !!speaker.state;
+  return [
+    toggle,
+    section(
+      "reading",
+      tr("Reading voice"),
+      [
+        chosen?.name || tr("Automatic"),
+        tr(rateNames[prefs.readRate] || rateNames.normal),
+      ].join(", "),
+    ),
+    h(
+      ".ln",
+      null,
+      words(
+        tr("Hear a sample"),
+        speaker.broken
+          ? tr("The voice stopped working")
+          : playing && tr("Playing"),
+        speaker.broken,
+      ),
+      h(
+        "span.r",
+        null,
+        btn(
+          "sec.sm",
+          tr(playing ? "Stop" : speaker.broken ? "Try again" : "Preview"),
+          playSample,
+        ),
+      ),
+    ),
+    tip(
+      tr(
+        "Opensky ignores the microphone while it reads. Press Stop to cut in.",
+      ),
+    ),
+  ];
+}
+
 const connect = async (connection, model) => {
   const saved = await sky.invoke("connect", { connection, model });
   if (saved) applyPrefs(saved);
@@ -425,6 +529,63 @@ const pages = {
           attempt((on) => set("autoListen", on)),
         ),
       hearing(),
+      ...readingRows(),
+    ];
+  },
+  reading() {
+    if (!speaker.loaded)
+      speaker.load().then(() => page === "reading" && applyPrefs(prefs));
+    const voices = speaker.voices();
+    const saved = voices.some((v) => v.voiceURI === prefs.readVoice);
+    const change = (name) =>
+      quietly((value) => {
+        speaker.stop();
+        return set(name, value);
+      });
+    return [
+      choices(
+        tr("Reading voice"),
+        [
+          {
+            value: "",
+            title: tr("Automatic"),
+            detail: tr("Matches the language of the reply"),
+            badge: tr("Suggested"),
+          },
+          ...voices.map((v) => ({
+            value: v.voiceURI,
+            title: v.name,
+            detail: languageTitle(v.lang),
+          })),
+        ],
+        saved ? prefs.readVoice : "",
+        change("readVoice"),
+      ),
+      h(
+        ".ln",
+        null,
+        words(tr("Speed")),
+        h(
+          "span.r",
+          null,
+          segments(
+            tr("Speed"),
+            [
+              ["slower", tr("Slower")],
+              ["normal", tr("Normal")],
+              ["faster", tr("Faster")],
+            ],
+            prefs.readRate || "normal",
+            change("readRate"),
+          ),
+        ),
+      ),
+      tip(
+        tr(
+          "These voices are on {computer}. Nothing is sent. Loudness follows your system volume.",
+          { computer: here() },
+        ),
+      ),
     ];
   },
   language() {
@@ -719,6 +880,7 @@ const titles = {
   switch: ["Switch AI", "ai"],
   voice: ["Voice", "main"],
   language: ["Language", "voice"],
+  reading: ["Reading voice", "voice"],
   ask: ["Ask before", "main"],
   access: ["Access", "main"],
   checks: ["Computer check", "access"],
@@ -861,6 +1023,8 @@ function go(next) {
   stopRecording();
   const settings = $("settings");
   const from = page;
+  // A sample belongs to the page it was started on.
+  if (next !== from) speaker.stop();
   const [title, back] = titles[next] || [];
   if (back === from) positions.set(from, settings.scrollTop);
   page = next;
@@ -895,6 +1059,7 @@ function openSettings(next = "main") {
   go(Object.hasOwn(pages, next) ? next : "main");
 }
 function closeSettings() {
+  speaker.stop();
   navigation++;
   checkResults = [];
   stopRecording();
@@ -914,6 +1079,7 @@ function settingsBack() {
 // is being typed and the focused control.
 function applyPrefs(next) {
   prefs = next;
+  if (!next.readReplies) speaker.stop();
   input.lang = prefs.language === "auto" ? "" : prefs.language;
   refresh();
   if (

@@ -210,6 +210,7 @@ async function shortcutPage(platform = "win32", save) {
     refresh() {},
     closeSheet() {},
     stopListening() {},
+    speaker: new (require("../app/speaker").Speaker)({}),
     fail: assert.fail,
     sky: {
       async invoke(channel, action, value) {

@@ -176,6 +176,7 @@ Stop works from every state and goes straight to Idle.
 | Recording | They asked to record | Time’s up or Stop | `bar-recording` |
 | Done | It worked and there’s nothing to say | After 2 seconds | `bar-done` |
 | Reply | There’s an answer | They ask again or choose **Close** to clear the finished reply and hide the bar | `bar-reply`, `bar-long` |
+| Reading aloud | Spoken replies are on and there’s an answer. The microphone is ignored meanwhile | The reply ends, or Stop or Esc. Then it’s an ordinary reply | `bar-reading-soon`, `bar-reading`, `bar-reply` |
 | Learn a workflow | They type `learn workflow` with a name. The bar shows the step count and Stop. | `review workflow` shows the proposed steps below an editable command. Enter saves it. An invalid edit stays in the bar. Stop, Escape or `cancel workflow` discards it. | `bar-typing`, `bar-reply`, `bar-done` |
 
 ### Asking first
@@ -229,6 +230,10 @@ The menu shows only what works now. While Opensky is busy, **Stop** is first: `m
 flowchart LR
   settings --> settings-ai --> settings-switch
   settings --> settings-voice --> settings-language
+  settings-voice --> settings-voice-read --> settings-reading
+  settings-voice-read --> settings-voice-sample
+  settings-voice --> settings-voice-silent
+  settings-voice-read --> settings-voice-broken
   settings --> settings-ask
   settings --> settings-access --> settings-checks
   settings-checks --> settings-checks-off
@@ -248,6 +253,7 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | Switch AI | Offers the four setup options. Back on any of them shows all four, and **Keep** there closes setup. If an OpenRouter environment key is available, choosing its row checks the key before switching. The old AI stays connected until the new one works | `settings-switch` |
 | Voice | On or off, language, listen when opened. With ChatGPT, whether speech becomes text on this computer. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-google` |
 | Language | Automatic, recent ones, search | `settings-language` |
+| Read replies aloud | Off until someone turns it on. Preview and Stop, voice and speed. Says when there’s no voice or it stopped working | `settings-voice-read`, `settings-voice-sample`, `settings-reading`, `settings-voice-silent`, `settings-voice-broken` |
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
 | Access | Check my computer runs local checks without sending input. Back returns to permissions. Closing before the test starts skips it. A failed check has help and Check again | `settings-access`, `settings-checks`, `settings-checks-off` |
 | One window only | In More, turn on the restriction. Focus the window, open the bar with the shortcut and type “use this window”. A missing or changed window blocks sharing and input. Turn off the switch to return to screen sharing | `settings-window` |
