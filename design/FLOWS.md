@@ -190,7 +190,6 @@ Stop works from every state and goes straight to Idle.
 | Send, post or share | Yes | To whom, and the exact words | `ask-send`, `ask-click` |
 | Pay, order or book | Yes, and not by voice | The amount first, then who and from what | `ask-pay` |
 | Record the screen | Yes | How long, and that there’s no sound | `ask-record` |
-| Close a window, tab or app | Yes | The key or button, and the app | `ask-close` |
 | Type words for someone else to read | Yes, or always with “Every click and keystroke” | The exact words and where | `ask-type` |
 | Replace text, choose an option or click a control in the separate browser | Always, by hand | Site, control and any named group with the replacement text, chosen option or a local click preview. Cancel leaves the page alone. A changed target or unconfirmed result returns to the bar. | `ask-type`, `ask-click`, `bar-reply` |
 

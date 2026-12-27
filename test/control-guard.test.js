@@ -1189,16 +1189,3 @@ test("open aliases resolve to listed programs and still run without review", () 
     assert.equal(needsReview(step), false, text);
   }
 });
-
-test("a closing key is asked about, and nothing is sent after a no", async () => {
-  const { guard, events } = setup({
-    allow: false,
-    reviewMode: () => "matters",
-  });
-  await guard.observe("before");
-  await assert.rejects(
-    guard.before({ action: "press", text: "primary+w", effect: "none" }, noop),
-    /Action cancelled/,
-  );
-  assert.deepEqual(events, ["ask"]);
-});

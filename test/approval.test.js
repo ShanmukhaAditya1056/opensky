@@ -108,8 +108,7 @@ test("ordinary clicks and typing don’t ask", () => {
     "Reply",
     "Format",
     "Settings",
-    "Close menu",
-    "Close friends",
+    "Close",
   ])
     assert.equal(cost(click(), { item: item(name) }), null, name);
   assert.equal(cost(click("none"), {}), null);
@@ -124,36 +123,6 @@ test("ordinary clicks and typing don’t ask", () => {
     press("enter", "none"),
   ])
     assert.equal(cost(step, { app: browser }), null, JSON.stringify(step));
-});
-
-test("closing a window, tab or app asks, and the voice is enough", () => {
-  for (const platform of ["win32", "darwin"]) {
-    for (const text of ["primary+w", "primary+shift+w", "primary+q"])
-      assert.equal(cost(press(text, "none"), { platform }), "close", text);
-  }
-  for (const text of ["ctrl+w", "Ctrl+Shift+W", "ctrl+q", "ctrl+f4"])
-    assert.equal(cost(press(text, "none"), { platform: "win32" }), "close");
-  // Alt+F4 stays as strict as a key Opensky doesn't know.
-  assert.equal(cost(press("alt+f4", "none"), {}), "unknown");
-  for (const name of [
-    "Close",
-    "close tab",
-    "Close window",
-    "Close (Ctrl+F4)",
-    "닫기",
-    "关闭",
-    "關閉分頁",
-  ])
-    assert.equal(cost(click("none"), { item: item(name) }), "close", name);
-  assert.equal(cost(click("none"), { item: item("Close account") }), "delete");
-  assert.equal(needsHand(press("primary+w"), "close"), false);
-  const asked = question(
-    { step: press("primary+w"), kind: "close", app: browser },
-    (text, values) => translate("en", text, values),
-    { platform: "win32" },
-  );
-  assert.equal(asked.title, "Close this?");
-  assert.equal(asked.no, "Keep it");
 });
 
 test("nothing follows a closing key before the AI looks again", () => {
