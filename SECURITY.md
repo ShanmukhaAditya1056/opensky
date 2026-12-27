@@ -21,6 +21,8 @@ Before approving a fork’s workflow, inspect what will run. Use read-only permi
 
 Opensky can click and type in apps with your desktop permissions. A model can misread a request, pick the wrong window or follow malicious instructions on a page. Opensky uses local approval checks for model actions. The app can’t determine every consequence of a shortcut or click. Keep private windows closed, watch each action and use a separate desktop with sample data when testing.
 
+On Windows, you or the model can close an app on a [fixed list](app/close-app.js) by name, without a question. Opensky asks the app’s top window to close, as its ✕ does, also when that window is behind another one. The app can still ask about unsaved work. Some apps close without asking. To find the window, Opensky reads which program owns each visible window, not what it shows.
+
 **Press Stop in the bar or tray to end the session.** You can use the tray even when the bar is hidden. Stop cancels pending work. It can’t undo a click or keystroke that already reached an app. On Omarchy, set up the [stop shortcut](docs/linux.md) before testing.
 
 ## What leaves your computer?

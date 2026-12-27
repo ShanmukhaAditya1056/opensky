@@ -127,6 +127,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 | Action | What it does | Limits |
 | --- | --- | --- |
 | `open` | Opens an app or one of five folders | Only names on [the list](app/commands.js). Nothing else can be started |
+| `close` | Closes a named app, on Windows only | Only names on [the list](app/close-app.js). It sends no keys and no click |
 | `move` | Points the mouse somewhere, for menus that open on hover | Inside the shared screen |
 | `click`, `double_click`, `right_click` | Clicks | Inside the shared screen |
 | `scroll` | Scrolls up or down | An integer from −3,000 to 3,000. Positive scrolls down. One AI scroll moves at most 360, and a longer one is cut to that. An invalid amount stops the whole batch before the first action. |
@@ -502,7 +503,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 | For | Try |
 | --- | --- |
-| Apps and folders | `open calculator`, `open browser`, `open downloads` |
+| Apps and folders | `open calculator`, `open browser`, `open downloads`, `close Edge` on Windows |
 | Moving around | `scroll down`, `a little more`, `scroll to the top`, `switch apps` |
 | Browsers | `new tab`, `next tab`, `find on page`, `zoom in`, `go back` |
 | Text | `select all`, `copy selection`, `bold the selection`, `type Hello` |
@@ -518,7 +519,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 | Rule | What must stay true |
 | --- | --- |
-| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. The same goes for “open” with the name of an app or folder on this list: the app is launched by name, also if the AI chose to click an icon. The transcript alone sends no keys and the usual reviews still apply. |
+| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. The same goes for “open” with the name of an app or folder on this list: the app is launched by name, also if the AI chose to click an icon. The transcript alone sends no keys and the usual reviews still apply. On Windows, “close” with the name of an app works the same way, so no key or click meant for it reaches the window in front. |
 | **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Opensky” doesn’t turn on the microphone. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
@@ -526,6 +527,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. On Linux it starts Google Chrome, or Chromium if Chrome isn’t installed. The calculator, calendar, text editor and camera there are those of the desktop in use, or another one from the list if that isn’t installed. `open settings` only opens those of the desktop in use. Apps from Flatpak count too. A local launch says **Done** only if Opensky can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
 | **CMD-7** | “Press Command A”, “Press Command+A” and “Press Command-A” mean the same local shortcut. A shortcut must end with exactly one key, which can have a name like “Page Down”. “Press Next” means a button on the screen, so it goes to your AI. As a step in a saved workflow, `press next` is still Page Down. |
 | **CMD-8** | Sentence endings such as 。, ！ and ？ work on complete commands, and so does the “¡” in front of a Spanish one. A period that names a key, as in `press primary+.`, stays part of the shortcut. In Chinese, “往上滑” and “往下滑” scroll up and down locally. Spanish “Desplázate hacia abajo” and “Desplázate hacia arriba” stay local when Whisper writes the verb as “desplazate” or “desplásate”. Only complete commands match. |
+| **CMD-9** | `close` only closes apps on a fixed list, on Windows. It asks the top window of that app to close, as its ✕ does, also when it’s behind another window. It sends no keys or clicks and never closes Opensky. It doesn’t ask first, and it doesn’t answer what the app asks, such as whether to save. If the app has no open window, nothing is sent. |
 
 ### Screens
 
