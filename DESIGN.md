@@ -232,8 +232,8 @@ Checked in December 2026 against the earlier app and the first version of this p
 | GPT-6.1 Terra, Gemini and others with a key | Yes | – |
 | Your own server on the home network | Yes | – |
 | Tray, taskbar and Dock choice | Yes | Test on Windows |
-| Pointer, box, underline and numbers | Yes | – |
-| [Cursor](design/COMPONENTS.md#cursor) and [highlight ring](design/COMPONENTS.md#highlight-ring) | No | The app uses the pointer mark for both |
+| Pointer, highlight ring, underline and numbers | Yes | Try the ring over real apps |
+| [Cursor](design/COMPONENTS.md#cursor) for “look here” | No | Clicks use it. Pointing shows the ring or the pointer mark |
 | The helper follows the System Settings window | No | It stays at the bottom of the screen |
 | Keys encrypted on the computer | Yes | – |
 

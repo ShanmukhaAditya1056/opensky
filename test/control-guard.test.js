@@ -24,6 +24,15 @@ const button = {
 };
 const view = (...controls) => ({ window: "private-window", controls });
 const noop = async () => {};
+// The ring goes around the whole button.
+const ring = (text) => ({
+  action: "box",
+  text,
+  x: ((button.x - bounds.x) * 1000) / bounds.width,
+  y: ((button.y - bounds.y) * 1000) / bounds.height,
+  w: (button.width * 1000) / bounds.width,
+  h: (button.height * 1000) / bounds.height,
+});
 function setup({
   snapshot = () => view(button),
   screen = [],
@@ -163,10 +172,7 @@ test("local detection starts with no wait for the helper, labels are optional", 
 test("exact local pointing rechecks identity and never presses a button", async () => {
   const { guard, events } = setup();
   assert.equal(await guard.point("Point to the search button."), true);
-  assert.deepEqual(events, [
-    "matches",
-    { action: "label", x: 500, y: 500, text: "search button" },
-  ]);
+  assert.deepEqual(events, ["matches", ring("search button")]);
   for (const args of [
     { snapshot: () => view(button, button) },
     { matches: () => false },
@@ -214,10 +220,7 @@ test("Chinese pointing marks a unique button locally and checks its identity", a
       snapshot: () => view({ ...button, name }),
     });
     assert.equal(await guard.point(input, language), true);
-    assert.deepEqual(events, [
-      "matches",
-      { action: "label", x: 500, y: 500, text: label },
-    ]);
+    assert.deepEqual(events, ["matches", ring(label)]);
   }
 });
 test("Chinese pointing leaves ambiguous, stale and compound requests alone", async () => {

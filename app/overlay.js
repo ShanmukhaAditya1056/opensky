@@ -26,10 +26,10 @@ function add(action) {
 // A box stands a little outside its target, but never off the screen.
 function drawBox(el, x, y, w, h) {
   const edge = 4;
-  const left = Math.max(edge, x - 10);
-  const top = Math.max(edge, y - 10);
-  const right = Math.min(innerWidth - edge, x + w + 10);
-  const bottom = Math.min(innerHeight - edge, y + h + 10);
+  const left = Math.max(edge, x - 9);
+  const top = Math.max(edge, y - 9);
+  const right = Math.min(innerWidth - edge, x + w + 9);
+  const bottom = Math.min(innerHeight - edge, y + h + 9);
   place(el, left, top, Math.max(0, right - left), Math.max(0, bottom - top));
 }
 function drawLine(el, x, y, w, h) {

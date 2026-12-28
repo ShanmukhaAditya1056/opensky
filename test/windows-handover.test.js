@@ -1510,7 +1510,7 @@ test("local scroll shortcuts keep the pointed pane without a focus click", async
   }
 });
 
-test("a Windows control label points at the same pixel that UI Automation checks", async (t) => {
+test("a Windows control ring is centered on the control that UI Automation checks", async (t) => {
   const desk = scaled(t);
   desk.snapshot = () => ({
     window: "editor",
@@ -1528,11 +1528,14 @@ test("a Windows control label points at the same pixel that UI Automation checks
   });
   desk.matches = () => true;
   let shown;
-  desk.onMark = (_, pixel) => {
-    shown = pixel;
+  desk.onMark = (step) => {
+    shown = step;
   };
   assert(await desk.api.point("point to the Go button"));
-  assert.deepEqual(shown, { x: 2022, y: 14 });
+  const { x, y, width, height } = desk.pixels;
+  assert.equal(shown.action, "box");
+  assert(Math.abs(x + ((shown.x + shown.w / 2) * width) / 1000 - 2022.5) < 0.1);
+  assert(Math.abs(y + ((shown.y + shown.h / 2) * height) / 1000 - 14.5) < 0.1);
 });
 
 test("a press by the app itself counts when only the rest of the window changes", async (t) => {
