@@ -52,8 +52,8 @@ function freePort() {
   });
 }
 
-// Runs a packaged server for as long as Opensky is open. It starts on first
-// use, and a later request restarts it if it has stopped.
+// Runs a packaged server. It starts on first use, and gives its memory back
+// after a while without any. A later request starts it again.
 class PackagedServer {
   constructor(
     dir,
@@ -69,10 +69,15 @@ class PackagedServer {
       timeout = 60000,
       // Windows on ARM is running the x64 app.
       translated = false,
+      // Much longer than any request can take, so none is ever cut short.
+      idle = 600_000,
+      // Whether it has to be ready at any moment, even without a request.
+      needed = () => false,
     } = {},
   ) {
     Object.assign(this, { dir, platform, arch, spawn, prioritize, keep });
     Object.assign(this, { free, request, timeout });
+    Object.assign(this, { idle, needed });
     // It would run these programs too, but several times slower than its own.
     const own = forArm(list[0]);
     this.programs =
@@ -91,9 +96,27 @@ class PackagedServer {
   // Resolves to the address of a server that has already proved it works.
   start() {
     if (this.closed) return Promise.reject(Error("Opensky is closing."));
-    if (this.url) return Promise.resolve(this.url);
-    this.starting ??= this.launch().finally(() => (this.starting = null));
+    clearTimeout(this.unused);
+    if (this.url) {
+      this.rest();
+      return Promise.resolve(this.url);
+    }
+    this.starting ??= this.launch()
+      .then((url) => {
+        this.rest();
+        return url;
+      })
+      .finally(() => (this.starting = null));
     return this.starting;
+  }
+  // Every request asks for the address first, and that starts the wait again.
+  rest() {
+    clearTimeout(this.unused);
+    this.unused = setTimeout(
+      () => (this.needed() ? this.rest() : this.unload()),
+      this.idle,
+    );
+    this.unused.unref?.();
   }
   async launch() {
     let failure;
@@ -189,6 +212,10 @@ class PackagedServer {
   }
   close() {
     this.closed = true;
+    this.unload();
+  }
+  unload() {
+    clearTimeout(this.unused);
     this.url = null;
     this.child?.stdin?.end();
     this.child?.kill("SIGKILL");

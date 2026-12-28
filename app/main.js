@@ -308,6 +308,8 @@ function packagedWhisper() {
   if (linux || process.env.OPENSKY_WHISPER_PORT) return;
   const server = new WhisperServer(packagedPrograms("whisper"), {
     translated: windows && app.runningUnderARM64Translation,
+    // While Opensky listens, the next word can be “stop”.
+    needed: () => voice,
   });
   server.incomplete = !server.available();
   // From source, people may not have built it. An installed app always has it.

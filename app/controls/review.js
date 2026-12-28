@@ -45,8 +45,24 @@ function around({ width, height }, { x, y }, patch) {
     height: h,
   };
 }
+// One step compares the same few pictures many times, and decoding a whole
+// screen is most of that work. Keep the last three, and only for a moment, so
+// that nothing on the screen stays in memory after the checks.
+const decoded = new Map();
+let forget;
+function decode(frame) {
+  const image = decoded.get(frame) ?? nativeImage.createFromDataURL(frame);
+  // The one used last goes to the end.
+  decoded.delete(frame);
+  decoded.set(frame, image);
+  if (decoded.size > 3) decoded.delete(decoded.keys().next().value);
+  clearTimeout(forget);
+  forget = setTimeout(() => decoded.clear(), 2000);
+  forget.unref?.();
+  return image;
+}
 function region(frame, step, marker, area) {
-  const image = nativeImage.createFromDataURL(frame);
+  const image = decode(frame);
   const { width, height } = image.getSize();
   if (!width || !height) throw Error("Cannot check the current screen.");
   const place = placeOf({ width, height }, step, area);
@@ -66,7 +82,7 @@ const beside = { width: 360, height: 108 };
 // With `except`, whether everything but what's around that click is the same.
 function patchMatches(old, current, step, area, except) {
   if (!old || !current) return false;
-  if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
+  if (old === current) return !decode(old).isEmpty();
   const a = region(old, step, null, area),
     b = region(current, step, null, area);
   const size = a.getSize(),
@@ -120,7 +136,7 @@ function movement(step, area, box) {
   const moved = new Set();
   const pixels = (frame) => {
     if (!frame) return null;
-    const image = nativeImage.createFromDataURL(frame);
+    const image = decode(frame);
     const { width, height } = image.getSize();
     if (!width || !height) return null;
     if (!size) {
@@ -223,7 +239,7 @@ function leftText(old, current, area, text) {
   const { width, height } = a.getSize(),
     other = b.getSize();
   if (width !== other.width || height !== other.height) return false;
-  const full = nativeImage.createFromDataURL(old).getSize();
+  const full = decode(old).getSize();
   const y = (area.y * full.height) / 1000 - placeOf(full, step, area).y,
     h = (area.h * full.height) / 1000;
   const trim = thin ? -edge : Math.min(3, Math.floor(h * 0.15));
@@ -289,7 +305,7 @@ function pictureOf(step, frame, item) {
     const picture = region(frame, step, marker).toDataURL();
     // Ring the whole control when its size is known.
     if (item) {
-      const size = nativeImage.createFromDataURL(frame).getSize();
+      const size = decode(frame).getSize();
       marker.w = (item.w * size.width) / 1000 || 0;
       marker.h = (item.h * size.height) / 1000 || 0;
     }

@@ -420,6 +420,8 @@ On a Mac with Apple silicon, Opensky includes multilingual Whisper Small. Intel 
 
 **A second reading.** The shorter window answers a built-in command sooner, and now and then it costs a word. So when Small has read a short English request that isn’t Stop, a built-in command or a numbered button, it reads the same clip once more with the full window. Those words wait for the end of your sentence anyway, so you don’t wait longer. A built-in command that only the full window hears is carried out. Other words are replaced only if Small was surer of the second reading, because either one can be the better one. The second reading never becomes text to type, never takes a request away, and isn’t made for the words shown while you speak or for an answer to “Allow?”. It gets 0.3 seconds. Without an answer by then, or if it fails, the words stay as they were first heard. A computer that is too slow for previews reads once, as before.
 
+Whisper and the private model leave memory after 10 minutes without use, and start again with your next request. That request takes a little longer. Whisper stays ready for as long as Opensky is listening.
+
 On Linux, setup checks for Whisper on this computer. It checks again when you return from [the guide](docs/local.md#add-voice-with-whisper). If Whisper is ready, **Turn on microphone** starts a local trial and chooses local transcription for ChatGPT. The check alone never starts listening. **Type for now** leaves voice off until you turn it on in Settings.
 
 | Who hears you | When |

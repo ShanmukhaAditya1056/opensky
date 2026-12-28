@@ -410,6 +410,58 @@ test("closing Opensky stops the server, even while it starts", async () => {
   assert.equal(launched.length, 1);
 });
 
+test("an unused server gives its memory back and starts again when needed", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { server, launched } = fixture({ idle: 1000 });
+  const first = await server.start();
+  t.mock.timers.tick(900);
+  // Each use starts the wait again.
+  assert.equal(await server.start(), first);
+  t.mock.timers.tick(900);
+  assert(!launched[0].killed);
+  t.mock.timers.tick(100);
+  assert(launched[0].killed);
+  launched[0].emit("exit", null);
+  assert.notEqual(await server.start(), first);
+  assert.equal(launched.length, 2);
+  // Closing Opensky leaves no wait behind.
+  server.close();
+  await assert.rejects(server.start(), /closing/);
+});
+
+test("a server stays while somebody could speak at any moment", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let listening = true;
+  const { server, launched } = fixture({
+    idle: 1000,
+    needed: () => listening,
+  });
+  await server.start();
+  t.mock.timers.tick(1000);
+  assert(!launched[0].killed);
+  listening = false;
+  t.mock.timers.tick(1000);
+  assert(launched[0].killed);
+});
+
+test("a crash and restart isn't cut short by the wait from before", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let answer = true;
+  const { server, launched } = fixture({
+    idle: 1000,
+    request: async (url) => (answer ? healthy(url) : new Promise(() => {})),
+  });
+  await server.start();
+  t.mock.timers.tick(900);
+  launched[0].emit("exit", 1);
+  answer = false;
+  server.start().catch(() => {});
+  while (launched.length < 2) await new Promise(setImmediate);
+  t.mock.timers.tick(500);
+  assert(!launched[1].killed);
+  server.close();
+});
+
 test("speech uses the packaged server, restarts it and explains a failure", async (t) => {
   t.after(() => usePackagedWhisper(null));
   const { signal } = new AbortController();
