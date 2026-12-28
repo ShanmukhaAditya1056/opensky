@@ -68,6 +68,7 @@ const places = {
   search: box(900, 400, 300, 32),
   words: box(210, 66, 120, 20),
   browser: box(0, 30, 1200, 860),
+  bar: box(600, 40, 240, 42),
   // In another window, right beside the browser.
   terminal: box(1220, 300, 200, 200),
 };
@@ -148,6 +149,7 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
     windowAt: async () => desk.window ?? null,
     untouched: async (since) => desk.quiet?.(since) ?? false,
     pressed: async (since) => desk.pressed?.(since) ?? false,
+    barWas: () => desk.barWas ?? null,
   });
   // The app does this with each picture for a request.
   const look = async () => {
@@ -642,6 +644,52 @@ test("the bar may still be fading in the first picture after Allow", async () =>
   desk.draw("video", 20);
   desk.onWait = () => (desk.shades = {});
   await assert.rejects(desk.guard.before(type, fine), changed);
+});
+
+test("Opensky's own bar can still be in the first pictures after it hid", async () => {
+  const barWas = [600 / 1440, 40 / 900, 240 / 1440, 42 / 900];
+  const under = { action: "click", x: 500, y: 100 };
+  const desk = (fields) =>
+    Object.assign(desktop({ time: { review: false } }), { barWas, ...fields });
+  for (const step of [type, enter, under])
+    for (const [gone, stops] of [
+      [1, false],
+      [3, false],
+      [Infinity, true],
+    ]) {
+      const one = desk();
+      await one.look();
+      one.draw("bar", 20);
+      one.waits = 0;
+      one.onWait = (n) => n >= gone && (one.shades = {});
+      const doing = one.guard.before(step, fine);
+      if (stops) await assert.rejects(doing, changed);
+      else await doing;
+      assert(one.waits < 12);
+    }
+  // Something else changed, where the bar wasn't, or it hid long ago.
+  for (const [step, fields, place] of [
+    [click, {}, "video"],
+    [type, { barWas: null }, "bar"],
+    [under, { barWas: null }, "bar"],
+  ]) {
+    const one = desk(fields);
+    await one.look();
+    one.draw(place, 20);
+    one.onRead = () => one.waits && (one.shades = {});
+    one.guard.movement = undefined;
+    await assert.rejects(one.guard.before(step, fine), changed);
+    assert.equal(one.waits, 0);
+  }
+  // Everything else is still checked each time.
+  const one = desk();
+  await one.look();
+  one.draw("bar", 20);
+  one.onWait = () => {
+    one.shades = {};
+    one.focus = { ...one.focus, window: "chat" };
+  };
+  await assert.rejects(one.guard.before(type, fine), changed);
 });
 
 test("clicks before Opensky's latest picture don't count", async () => {
@@ -1242,6 +1290,81 @@ test("a click whose target changed while the AI was thinking is decided again", 
   desk.draw("button", 60);
   const error = await desk.guard.recheck(before, click).catch((e) => e);
   assert.match(await desk.guard.lookAgain(error, [type]), /first step ran/);
+});
+test("a control that its page put there anew is clicked once", async () => {
+  // Such as after a reload. The old one is gone then, so nothing was sent. An
+  // app presses a button itself, and the pointer clicks a link.
+  places.save = box(680, 430, 80, 40);
+  const start = async (then = {}, options) => {
+    const old = { id: "old", role: "button", name: "Save", ...places.save };
+    if (then.link) old.role = "link";
+    const desk = desktop(options);
+    let shown = old;
+    desk.sent = [];
+    desk.run = (op, { control } = {}) => {
+      if (op === "snapshot") {
+        if (shown !== old) then.look?.(desk);
+        const window = shown === old ? "browser" : then.window || "browser";
+        return { window, controls: [shown] };
+      }
+      desk.sent.push(control.id);
+      if (control.id === "new") return then.again ?? true;
+      shown = { ...old, id: "new", ...then.change };
+      return op === "press" && "changed";
+    };
+    await desk.look();
+    [desk.item] = await desk.guard.observation.map;
+    return desk;
+  };
+  const middle = { action: "click", x: 500, y: 500, effect: "none" };
+  const go = async ({ guard }) => {
+    const before = await guard.before(middle, fine);
+    if (!before.pressed) await guard.recheck(before, middle);
+    return before;
+  };
+  const again = async (desk) => {
+    const error = await go(desk).then(
+      () => assert.fail("It was sent"),
+      (error) => error,
+    );
+    assert.match(error.message, changed);
+    return desk.guard.lookAgain(error);
+  };
+  for (const link of [false, true]) {
+    const desk = await start({ link });
+    assert.equal(!!(await go(desk)).pressed, !link);
+    assert.deepEqual(desk.sent, ["old", "new"]);
+    // Anything else about it, and the AI looks at the screen again.
+    for (const then of [
+      { change: { name: "Send" } },
+      { change: { role: "tab" } },
+      { change: { state: true } },
+      { change: { x: places.save.x + 2 } },
+      { change: { pointer: true } },
+      { window: "another" },
+      { look: (desk) => desk.draw("save", 60) },
+    ]) {
+      const other = await start({ link, ...then });
+      assert.match(await again(other), /was not sent.*Inspect/);
+      const seen = link && then.look ? ["old", "new"] : ["old"];
+      assert.deepEqual(other.sent, seen);
+    }
+    // It went away once more. Looking for it twice is enough.
+    const twice = await start({ link, again: link ? false : "changed" });
+    assert.match(await again(twice), /was not sent.*Inspect/);
+    assert.deepEqual(twice.sent, ["old", "new"]);
+    // The person allowed exactly the one they saw, or chose it by its number.
+    const allowed = await start({ link }, { time: { review: true } });
+    assert.equal(await again(allowed), null);
+    assert.deepEqual(allowed.sent, ["old"]);
+    const chosen = await start({ link });
+    const { run } = chosen;
+    chosen.run = () => true;
+    await chosen.guard.select(chosen.item);
+    chosen.run = run;
+    await assert.rejects(go(chosen), changed);
+    assert.deepEqual(chosen.sent, ["old"]);
+  }
 });
 test("a window that came forward can show more around an ordinary click", async () => {
   // The other window covered this until now, 40 units beside the pointer.

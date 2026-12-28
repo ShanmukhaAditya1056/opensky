@@ -56,7 +56,13 @@ function whenDrawn(win, show) {
 // whenever its size changes, so handing that width back made it grow until its
 // buttons were off the screen.
 function coachPlace({ workArea }, height) {
-  const width = Math.min(660, workArea.width - 140);
+  // Give up the side margins before shrinking the buttons. Below 320 the
+  // panel scales to fit the remaining space (see #coach in setup.css).
+  const width = Math.min(
+    660,
+    Math.max(320, workArea.width - 140),
+    Math.max(1, workArea.width - 16),
+  );
   return {
     width,
     height,
@@ -232,7 +238,7 @@ class Setup {
       16000,
     );
     speech.useLocalTranscription(
-      (audio, signal) => this.transcribe(audio, signal),
+      (audio, signal, clip) => this.transcribe(audio, signal, clip),
       undefined,
       (text) => this.isScroll(text),
     );

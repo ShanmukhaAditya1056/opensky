@@ -7,6 +7,7 @@ const {
   movedDuringAction,
   typeWindowsText,
   macText,
+  macRest,
 } = require("../input-guard");
 const { typeLiterally } = require("../input-method");
 const { wheelRest } = require("../pointer");
@@ -221,7 +222,7 @@ function createRunner({
           for (const chunk of chunks) {
             await check();
             await send("type", chunk, signal, keyTarget, () => verify(s, a));
-            await pause(12);
+            await pause(platform === "darwin" ? macRest(chunk) : 12);
           }
         });
         // The last key can have gone to another window too.

@@ -90,6 +90,20 @@ test("keys that macOS keeps for itself are never offered", async () => {
   assert.equal(await hotkey.start(), "Alt+Space");
 });
 
+test("a digit that needs Shift is never saved as a shortcut on a Mac", async () => {
+  const keys = keyboard();
+  const hotkey = new Hotkey(keys, () => {}, {
+    platform: "darwin",
+    run: apple({}),
+    needsShift: (digit) => digit === "1",
+  });
+  await hotkey.start("Control+K");
+  hotkey.pause();
+  assert.equal((await hotkey.change("Control+1")).error, "unsuitable");
+  assert.deepEqual([...keys.held.keys()], ["Control+K"]);
+  assert.deepEqual(await hotkey.change("Control+2"), { value: "Control+2" });
+});
+
 test("changing the shortcut keeps the old one until the new one works", async () => {
   const keys = keyboard(["Control+K"]);
   const hotkey = new Hotkey(keys, () => {}, { platform: "win32" });
@@ -229,9 +243,11 @@ async function shortcutPage(platform = "win32", save) {
     page,
   );
   page.openSettings("shortcut");
-  const press = (code, modifiers = { altKey: true }) =>
+  // On a US keyboard, unless keyCode says what the key types on another one.
+  const press = (code, modifiers = { altKey: true }, keyCode) =>
     listeners.get("keydown")({
       code,
+      keyCode: keyCode ?? code.replace(/^(?:Key|Digit)/, "").charCodeAt(0),
       ...modifiers,
       preventDefault() {},
       stopPropagation() {},
@@ -301,6 +317,39 @@ test("saving replacement keys ends shortcut recording without cancelling", async
   assert.deepEqual([...keys.held.keys()], ["Alt+J"]);
   assert.deepEqual(actions, ["record", "change"]);
   assert(!listeners.has("keydown"));
+});
+
+test("a new shortcut uses the letter on the key, not its place", async () => {
+  for (const [code, keyCode, key] of [
+    ["KeyQ", 81, "Q"],
+    // The same places on a French, a German and a Dvorak keyboard.
+    ["KeyQ", 65, "A"],
+    ["KeyY", 90, "Z"],
+    ["KeyY", 70, "F"],
+    // M is beside L on a French one, and 0 is left of 1 on a Hungarian one.
+    ["Semicolon", 77, "M"],
+    ["Backquote", 48, "0"],
+    // An input method can hide the key.
+    ["KeyK", 229, "K"],
+    ["Digit1", 229, "1"],
+    ["Space", 229, "Space"],
+    ["Space", 32, "Space"],
+    ["F5", 116, "F5"],
+    ["ArrowUp", 38, "Up"],
+    ["Enter", 13, "Enter"],
+    // It waits for another key if there’s no letter or digit on this one, or if
+    // it’s on the number pad.
+    ["KeyM", 188],
+    ["Digit0", 192],
+    ["Numpad1", 49],
+  ]) {
+    const { buttons, press, keys, actions } = await shortcutPage();
+    await buttons.Change();
+    await press(code, { altKey: true }, keyCode);
+    const label = code + " " + keyCode;
+    assert.deepEqual([...keys.held.keys()], key ? ["Alt+" + key] : [], label);
+    assert.deepEqual(actions, key ? ["record", "change"] : ["record"], label);
+  }
 });
 
 const body = Buffer.from("synthetic model ".repeat(64));
@@ -770,6 +819,8 @@ test("every problem names a way forward", () => {
     ],
     ["usage limit reached", "chatgpt", "limit", "setup:ai"],
     ["Check your OpenAI API key.", "openai", "key", "setup:key"],
+    // The page for keys only knows the services. This one goes with an address.
+    ["Check your Custom gateway API key.", "custom", "key", "setup:server"],
     ["fetch failed", "openai", "offline", "retry"],
     // The service answered, or took the request and then didn't. Neither the
     // internet nor the key has to do with it.
@@ -821,6 +872,12 @@ test("every problem names a way forward", () => {
     ["The model sent an invalid response.", "openai", "unusable", "retry"],
     ["No answer from this model.", "openrouter", "unusable", "retry"],
     ["Invalid Gemini Live tool call.", "gemini", "unusable", "retry"],
+    ["Duplicate tool request.", "openrouter", "unusable", "retry"],
+    ["Duplicate tool request.", "chatgpt", "unusable", "retry"],
+    ["Duplicate or missing tool ID.", "api", "unusable", "retry"],
+    ["The completed call changed.", "api", "unusable", "retry"],
+    // Only somebody who runs the server can do something about it.
+    ["Duplicate tool request.", "custom", "sameId", "retry"],
     ["Missing screen image.", "chatgpt", "unseen", "retry"],
     ["No screen image from the desktop.", "here", "unseen", "retry"],
     ["Something else", "openai", "other", "retry"],

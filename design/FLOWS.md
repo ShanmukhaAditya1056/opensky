@@ -252,7 +252,7 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | Settings | Eight rows, each with its current value | `settings`, `win-settings` |
 | Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists. On a local server, **More models** lists and searches without loading any model. Switching checks only the new choice and keeps the previous model on failure | `settings-ai`, `settings-ai-google` |
 | Switch AI | Offers the four setup options. Back on any of them shows all four, and **Keep** there closes setup. If an OpenRouter environment key is available, choosing its row checks the key before switching. The old AI stays connected until the new one works | `settings-switch` |
-| Voice | On or off, language, listen when opened. With ChatGPT, whether speech becomes text on this computer. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-google` |
+| Voice | On or off, language, listen when opened. With ChatGPT, whether speech becomes text on this computer. If that’s off and the model can’t hear, the page says so and offers another model. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-deaf`, `settings-voice-google` |
 | Language | Automatic, recent ones, search | `settings-language` |
 | Read replies aloud | Off until someone turns it on. Preview and Stop, voice and speed. Says when there’s no voice or it stopped working | `settings-voice-read`, `settings-voice-sample`, `settings-reading`, `settings-voice-silent`, `settings-voice-broken` |
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
@@ -272,12 +272,12 @@ Each of these says what happened, what still works and the next step. None of th
 | --- | --- | --- |
 | The microphone was turned off later, or none is connected | **Turn on** opens the page. Typing works. Opening the bar says it once | `off-mic-later` |
 | No internet | Quick commands work. **Try again** | `off-offline` |
-| The service refused the key | **Paste a new key** | `off-key` |
+| The service or their server refused the key | **Paste a new key**. For their server, it opens the page with its address | `off-key` |
 | The plan’s limit was reached | **Use another AI** | `off-limit` |
 | ChatGPT signed them out | **Sign in** | `off-signed-out` |
 | Their own Codex is too old for ChatGPT’s models | **Add it** gets Opensky’s own copy and keeps theirs | `off-old-connector` |
 | Their server stopped answering | **Try again** or **Use another AI** | `off-server` |
-| The AI sent something Opensky can’t use | **Try again** or **Use another AI** | `off-answer` |
+| The AI sent something Opensky can’t use | **Try again** or **Use another AI**. If their own server gave two steps the same ID, it says to check the server | `off-answer` |
 | Opensky couldn’t confirm an action | Gives help for the last step. **Look again** checks a model result without sending input. Local commands only offer dismissal | `off-unsure` |
 | Windows protects the window | They do one step, then **Carry on** | `off-protected` |
 

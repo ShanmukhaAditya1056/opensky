@@ -1,7 +1,7 @@
 // Walk through first-run setup in the real windows. The microphone, the key
 // check and every permission are simulated. No page or settings app opens.
 const assert = require("node:assert/strict");
-const { BrowserWindow, app, ipcMain, shell } = require("electron");
+const { BrowserWindow, app, ipcMain, screen, shell } = require("electron");
 const { setTimeout: wait } = require("node:timers/promises");
 
 module.exports = async function checkSetup({
@@ -254,6 +254,29 @@ module.exports = async function checkSetup({
       ),
     "the practice to notice a finished request",
   );
+  // Large text on a portrait display can leave very little room. The panel
+  // can fit on the screen while Continue is outside the panel itself.
+  const match = screen.getDisplayMatching;
+  const display = screen.getDisplayMatching(coach.getBounds());
+  try {
+    for (const width of [320, 240]) {
+      screen.getDisplayMatching = () => ({
+        ...display,
+        workArea: { ...display.workArea, width },
+      });
+      await guide('sky.send("height", document.body.offsetHeight)');
+      await until(
+        () =>
+          guide(`(() => {
+            const rect = $("row").lastElementChild.getBoundingClientRect();
+            return innerWidth <= ${width} && rect.right <= innerWidth && rect.bottom <= innerHeight;
+          })()`),
+        `Continue to fit on a screen ${width} wide`,
+      );
+    }
+  } finally {
+    screen.getDisplayMatching = match;
+  }
   await run('go("ready")');
   await title("Opensky is ready");
   await until(() => !find("coach"), "the practice panel to close");
