@@ -176,7 +176,7 @@ function named(written) {
 
 // Matched against a Mac bundle ID or a Windows program name.
 const terminals =
-  /terminal|iterm|warp|ghostty|kitty|alacritty|wezterm|hyper|tabby|rio\b|^(?:cmd|powershell|pwsh|conhost|wsl|bash|putty|mintty|openconsole)(?:\.exe)?$|vscode|^code(?: - insiders)?(?:\.exe)?$|cursor|todesktop|windsurf|vscodium|zed|jetbrains|idea64|pycharm|webstorm/i;
+  /terminal|iterm|warp|ghostty|kitty|alacritty|wezterm|hyper|tabby|rio\b|^(?:cmd|powershell|pwsh|conhost|wsl|bash|putty|mintty|openconsole)(?:\.exe)?$|vscode|^code(?: - insiders)?(?:\.exe)?$|cursor|antigravity|todesktop|windsurf|vscodium|zed|jetbrains|idea64|pycharm|webstorm/i;
 const messengers =
   /mobilesms|whatsapp|telegram|signal|slack|discord|teams|messenger|wechat|xinwechat|line\b|kakao|viber|skype|zoom|lark|feishu|dingtalk/i;
 const mail = /apple\.mail|outlook|thunderbird|spark|airmail|olk(?:\.exe)?$/i;
@@ -202,15 +202,18 @@ function closes(step, platform = process.platform) {
 }
 
 // Return and Space press whatever is focused, so they need to know where.
-function submits(step, app) {
+// Return can submit anywhere, so what the AI calls it doesn't count.
+function submits(step, app, space) {
   if (!app) return "unknown";
   if (terminals.test(app.id)) return "run";
   if (messengers.test(app.id)) return "send";
+  if (!space) return "send";
   return step.effect === "none" ? null : "unknown";
 }
 function key(step, app, platform) {
   const chord = step.text.toLowerCase();
-  if (chord === "enter" || chord === "space") return submits(step, app);
+  if (chord === "enter" || chord === "space")
+    return submits(step, app, chord === "space");
   if (chord === "shift+enter") return null;
   if (/\+enter$/.test(chord)) return "send";
   if (/(?:^|\+)(?:delete|backspace)$/.test(chord)) {
@@ -253,8 +256,8 @@ function key(step, app, platform) {
 // nothing about what a click does.
 const command = (item) => (item?.role === "listitem" ? null : item);
 
-// Returns why this step could cost something, or null if it couldn't.
-function cost(step, { item: target, app, platform = process.platform } = {}) {
+// Every reason why this step could cost something.
+function reasons(step, { item: target, app, platform = process.platform }) {
   const found = [];
   const item = command(target);
   const { action } = step;
@@ -269,9 +272,40 @@ function cost(step, { item: target, app, platform = process.platform } = {}) {
   if (action === "press") found.push(key(step, app, platform));
   if (action === "type" && /[\r\n]/.test(step.text))
     found.push(submits(step, app));
+  return found.filter(Boolean);
+}
+
+// Returns why this step could cost something, or null if it couldn't.
+function cost(step, context = {}) {
+  const found = reasons(step, context);
   return (
     order.find((kind) => found.includes(kind)) ||
     (found.includes("unknown") ? "unknown" : null)
+  );
+}
+
+// Return in an ordinary app that the AI calls harmless. Opensky asks about it
+// anyway, but the picture checks stay those of an ordinary step.
+function plainReturn(step, { app } = {}) {
+  const returns =
+    step.action === "press"
+      ? step.text.toLowerCase() === "enter"
+      : step.action === "type" && /[\r\n]/.test(step.text);
+  return (
+    returns &&
+    step.effect === "none" &&
+    !!app &&
+    !terminals.test(app.id) &&
+    !messengers.test(app.id)
+  );
+}
+
+// Whether “Don’t ask again” may cover this step. Every reason has to be one
+// that can be remembered, not only the most expensive one.
+function rememberable(step, context = {}) {
+  const found = reasons(step, context);
+  return (
+    !!found.length && found.every((kind) => kind === "send" || kind === "move")
   );
 }
 
@@ -284,4 +318,13 @@ function needsHand(step, kind) {
     (kind === "unknown" && !step.action.includes("click"))
   );
 }
-module.exports = { closes, cost, effects, named, needsHand, terminals };
+module.exports = {
+  closes,
+  cost,
+  effects,
+  named,
+  needsHand,
+  plainReturn,
+  rememberable,
+  terminals,
+};

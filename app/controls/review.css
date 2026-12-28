@@ -59,6 +59,13 @@ section {
   transform: translate(-50%, -50%);
   width: 40px;
 }
+#remember {
+  display: block;
+  margin: 10px auto 0;
+}
+#remember:disabled {
+  color: var(--color-text-3);
+}
 #how {
   color: var(--color-text-2);
   font-size: var(--size-caption);

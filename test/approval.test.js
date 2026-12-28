@@ -120,7 +120,6 @@ test("ordinary clicks and typing don’t ask", () => {
     press("primary+shift+t"),
     press("backspace"),
     press("shift+enter"),
-    press("enter", "none"),
   ])
     assert.equal(cost(step, { app: browser }), null, JSON.stringify(step));
 });
@@ -190,10 +189,21 @@ test("the AI hears what every effect means, and what has none", () => {
 
 test("anything Opensky can’t place asks first", () => {
   assert.equal(cost(click(), {}), "unknown");
-  assert.equal(cost(press("enter"), { app: browser }), "unknown");
+  assert.equal(cost(press("enter"), { app: browser }), "send");
   assert.equal(cost(press("enter", "none"), { app: null }), "unknown");
   assert.equal(cost(press("primary+alt+shift+enter"), {}), "send");
   assert.equal(cost(press("meta+x"), { app: browser }), "unknown");
+});
+
+test("Return counts as sending in every other app", () => {
+  assert.equal(cost(press("enter", "none"), { app: browser }), "send");
+  assert.equal(
+    cost({ action: "type", text: "a\n", effect: "none" }, { app: browser }),
+    "send",
+  );
+  assert.equal(cost(press("space", "none"), { app: browser }), null);
+  const editor = { id: "Antigravity IDE.exe", name: "Antigravity IDE" };
+  assert.equal(cost(press("enter", "none"), { app: editor }), "run");
 });
 
 test("Return runs commands in a terminal and sends in a chat", () => {
@@ -459,7 +469,13 @@ test("closing the question stops the meter and discards a late Allow", async () 
   assert.deepEqual(answers, []);
 });
 
-function setup({ name = "Search", mode = "matters", front, allow = true }) {
+function setup({
+  name = "Search",
+  mode = "matters",
+  front,
+  allow = true,
+  remember,
+}) {
   const asked = [];
   const control = {
     id: "1",
@@ -479,7 +495,10 @@ function setup({ name = "Search", mode = "matters", front, allow = true }) {
     },
     read: async () => "frame",
     patchMatches: () => true,
-    approve: async (proposal) => (asked.push(proposal), allow),
+    approve: async (proposal) => (
+      asked.push(proposal),
+      allow && (remember ? { remember } : allow)
+    ),
     delay: async () => {},
     reviewMode: () => mode,
     front: front || (() => browser),
@@ -756,4 +775,54 @@ test("words typed in two steps are never quoted as the whole message", async () 
       await guard.before(step, async () => {}, { requireReview: true });
       assert.equal(asked[1].words, "Hello");
     }
+});
+
+test("“don’t ask again” covers only sending and moving in one app", async () => {
+  let app = browser;
+  const { guard, asked } = setup({ front: () => app, remember: true });
+  const act = async (step) => {
+    guard.reset();
+    await guard.observe("frame");
+    await guard.before(step, async () => {});
+    return asked.length;
+  };
+  const enter = press("enter", "none");
+  assert.equal(await act(enter), 1);
+  assert.equal(asked[0].remember, true);
+  assert.equal(await act(enter), 1);
+  app = chat;
+  assert.equal(await act(enter), 2);
+  // Money, deleting and commands ask every time, and offer nothing.
+  app = browser;
+  for (const [step, count] of [
+    [press("enter", "pay"), 3],
+    [press("enter", "pay"), 4],
+    [press("enter", "delete"), 5],
+    [press("enter", "agree"), 6],
+  ]) {
+    assert.equal(await act(step), count);
+    assert.equal(asked.at(-1).remember, false);
+  }
+  app = terminal;
+  assert.equal(await act(enter), 7);
+  assert.equal(await act(enter), 8);
+  assert.equal(asked.at(-1).remember, false);
+});
+
+test("an ordinary “Allow”, a “no” and a saved step remember nothing", async () => {
+  const enter = press("enter", "none");
+  for (const [options, more] of [
+    [{}, {}],
+    [{ allow: false, remember: true }, {}],
+    [{ remember: true }, { requireReview: true }],
+    [{ remember: true, mode: "every" }, {}],
+  ]) {
+    const { guard, asked } = setup({ front: () => browser, ...options });
+    for (let i = 0; i < 2; i++) {
+      guard.reset();
+      await guard.observe("frame");
+      await guard.before(enter, async () => {}, more).catch(() => {});
+    }
+    assert.equal(asked.length, 2, JSON.stringify([options, more]));
+  }
 });

@@ -208,6 +208,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Opensky asks before moving, sending, buying, deleting, sharing or recording, and not for normal clicks and typing | People stop reading questions they see all day. “Every click and keystroke” is in Settings |
 | Paying and deleting need a click or a key | A video playing on the computer could say “Allow” |
 | The button says “Allow” | “Allow once” suggests there’s a hidden “always” |
+| Sending and moving also offer “Allow and don’t ask again” | The same Return in the same app shouldn’t ask all day. It covers one app until Opensky quits, only a click chooses it, and paying, deleting and running commands never offer it |
 | Opensky waits 24 seconds, then cancels | Nobody should come back to find something was sent |
 | Practice happens on the real desktop | Dark mode and tidying screenshots are useful, and easy to undo |
 | Opensky never restarts by itself to update | It could be in the middle of something |

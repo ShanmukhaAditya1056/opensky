@@ -707,6 +707,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | --- | --- | --- |
 | Open, scroll, read, point | No | |
 | Click and type along the way | No | |
+| Press Return or Enter | Yes, in each app until you choose **Allow and don’t ask again** | Yes |
 | Send, post or share | Yes | Yes |
 | Move or rename | Yes | Yes |
 | Record the screen | Yes | Yes |
@@ -716,7 +717,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
 
-**How it decides.** Opensky looks at the name of the button, in 15 languages, at the app in front and at the key. It knows “Place your order” and “Don’t Save” in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. After a key that closes a window, tab or app, nothing more is sent until the AI has seen the new screen.
+**How it decides.** Opensky looks at the name of the button, in 15 languages, at the app in front and at the key. It knows “Place your order” and “Don’t Save” in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal or a code editor. Everywhere else it counts as sending, also when the AI calls it harmless, because Return can submit anything. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. After a key that closes a window, tab or app, nothing more is sent until the AI has seen the new screen.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -732,7 +733,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | --- | --- |
 | **ASK-1** | Only a person can approve. Time running out, an AI’s answer or something on a page never can. |
 | **ASK-2** | No answer within 24 seconds means no. The question comes up just as fast while another app keeps the computer busy. |
-| **ASK-3** | “Allow” covers one action. The next one asks again. |
+| **ASK-3** | “Allow” covers one action. The next one asks again. ASK-14 is about the other button. |
 | **ASK-4** | The question names the button or key and the app, and shows the exact words with hidden characters made visible. Key names such as “Page Up” and “Page Down” keep both words, including after a modifier, and the Windows key is called “Super” on Linux. The question never shows the AI’s own description of its plan. |
 | **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. |
 | **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Closing the question discards late answers. |
@@ -743,6 +744,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **ASK-10** | After “Allow”, Opensky checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Opensky forward, so it first gives the keyboard back to the app you were in. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
+| **ASK-14** | **Allow and don’t ask again** is offered only for sending and moving, with a known app, under **Only when it matters**. It covers that kind of step in that app until Opensky quits, and in a browser that means every website. Only a click on it counts, never a voice or a shortcut. Paying, deleting, running a command, recording, accepting terms and anything unknown ask every time. So do numbers and workflows. |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 

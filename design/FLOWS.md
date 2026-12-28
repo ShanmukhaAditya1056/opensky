@@ -196,6 +196,7 @@ Stop works from every state and goes straight to Idle.
 | Answer | Then | Screen |
 | --- | --- | --- |
 | **Allow**, by click, keyboard or voice | Does it, then checks that it worked | `bar-working` |
+| **Allow and don’t ask again**, by click only, when sending or moving | Does it, and doesn’t ask for that in this app until Opensky quits | `ask-send` |
 | The other button | Stops, keeps the work and offers it again | `ask-cancelled` |
 | Nothing for 24 seconds | Cancels, says nothing was sent | `ask-timeout` |
 | Moving the mouse somewhere else | Nothing. The question stays until it’s answered or times out | |

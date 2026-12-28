@@ -26,6 +26,8 @@ ipcRenderer.once("proposal", async (_, data) => {
   get("details").hidden = !data.details;
   get("cancel").textContent = data.no;
   get("allow").textContent = data.yes;
+  get("remember").textContent = data.remember || "";
+  get("remember").hidden = !data.remember;
   get("stop").setAttribute("aria-label", data.stop);
   get("wave").hidden = !data.spoken;
   if (data.picture) {
@@ -48,11 +50,13 @@ ipcRenderer.once("proposal", async (_, data) => {
     if (text.scrollHeight - text.clientHeight - text.scrollTop > 2) return;
     text.onscroll = null;
     get("allow").disabled = false;
+    get("remember").disabled = false;
     get("how").textContent = data.how || "";
     ipcRenderer.send("opensky:read");
   };
   for (const [id, answer] of [
     ["allow", true],
+    ["remember", "remember"],
     ["cancel", false],
     ["stop", "stop"],
   ])

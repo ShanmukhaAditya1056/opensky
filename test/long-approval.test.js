@@ -60,9 +60,11 @@ function ask(options) {
   const { signal } = new AbortController();
   const step = { action: "type", text: "A long text. ".repeat(200) };
   state.answer = "open";
+  state.clicks = [];
   module.exports
-    .approve({ step, signal, kind: "send" }, tr, {
+    .approve({ step, signal, kind: "send", remember: options?.remember }, tr, {
       onShortcut: () => state.presses++,
+      onClick: (yes) => state.clicks.push(yes),
       ...options,
     })
     .then((allowed) => (state.answer = allowed));
@@ -105,4 +107,46 @@ test("a short text needs only one press", async () => {
   question.tell("opensky:read");
   assert.equal(await question.after(500), true);
   assert.equal(question.pages, 0);
+});
+
+const settled = () => new Promise(setImmediate);
+const click = async (question, answer, ms = 500) => {
+  question.now += ms;
+  question.tell("opensky:review", answer);
+  await settled();
+  return question.answer;
+};
+
+test("“don’t ask again” needs the same wait and reading as “Allow”", async () => {
+  const question = ask({ remember: true });
+  assert.equal(await click(question, "remember"), "open");
+  question.tell("opensky:read");
+  assert.equal(await click(question, "remember", 0), "remember");
+  // Opensky's own click, not the person taking over.
+  assert.deepEqual(question.clicks, [true, true]);
+  const early = ask({ remember: true });
+  early.tell("opensky:read");
+  assert.equal(await click(early, "remember", 100), "open");
+});
+
+test("a question that didn’t offer it can’t be remembered", async () => {
+  const question = ask();
+  question.tell("opensky:read");
+  assert.equal(await click(question, "remember"), false);
+  assert.deepEqual(question.clicks, [false]);
+});
+
+test("the shortcut and voice allow one action only", async () => {
+  const keys = ask({ remember: true });
+  keys.tell("opensky:read");
+  assert.equal(await keys.after(500), true);
+  let say;
+  const voice = ask({
+    remember: true,
+    listen: ({ answer }) => ((say = answer), { close() {} }),
+  });
+  voice.tell("opensky:read");
+  say(true);
+  await settled();
+  assert.equal(voice.answer, true);
 });

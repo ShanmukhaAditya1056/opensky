@@ -141,13 +141,15 @@ Each list gets a new random prefix. The system’s window and control identifier
 
 ### When Opensky asks first
 
-**Only when it matters** is the default for new setups. Opensky asks before a step that could pay, order, send, post, share, delete, move, record, run a command, install something or accept terms. It doesn’t ask for other clicks, typing or shortcuts. Accepting cookies counts as an ordinary click. An earlier version also had a level called “Clicks and typing”. That level is gone, and anyone who had it now has this one. Version 0.8.0 saved **Every click and keystroke** for everyone, so 0.9.1 moves it to this level once, and a message in the bar says so. If you choose it again, it stays. **Never** isn’t changed.
+**Only when it matters** is the default for new setups. Opensky asks before a step that could pay, order, send, post, share, delete, move, record, run a command, install something or accept terms. Return and Enter count as sending in every app that isn’t a terminal or a code editor, also when the AI calls the step harmless. It doesn’t ask for other clicks, typing or shortcuts. Accepting cookies counts as an ordinary click. An earlier version also had a level called “Clicks and typing”. That level is gone, and anyone who had it now has this one. Version 0.8.0 saved **Every click and keystroke** for everyone, so 0.9.1 moves it to this level once, and a message in the bar says so. If you choose it again, it stays. **Never** isn’t changed.
 
 Opensky decides on this computer, using:
 
 - the name of the button or link, in 15 languages
-- the app in front. Return runs a command in a terminal and sends a message in a chat app
+- the app in front. Return runs a command in a terminal or a code editor and sends a message elsewhere
 - the key, such as Delete in File Explorer or Command + Delete
+
+**Allow and don’t ask again** appears only on questions about sending or moving. It covers that kind of step in that one app until you quit Opensky, and nothing is saved to disk. **After you choose it, Opensky sends or moves there without asking.** A browser counts as one app, so it covers every website. A misleading page or message could then get something sent that you didn’t intend. Quit Opensky to be asked again. Only a click on that button counts. A voice or the shortcut allows one action. Paying, deleting, running a command, recording, accepting terms and anything Opensky can’t place never offer it, and numbers and workflows always ask.
 
 A model must also say what each step causes. If any step omits that information or names an unknown effect, Opensky rejects the whole group before acting. The AI can then send a corrected group, never twice in a row, which goes through every check again. A declared effect can only add a question. Opensky still checks the app and the control independently.
 

@@ -376,13 +376,16 @@ function approve(
       event.senderFrame === panel.webContents.mainFrame;
     const respond = (event, answer) => {
       if (!trusted(event)) return;
-      onClick?.(answer === true);
+      // “Don’t ask again” counts only where the question offered it.
+      const yes =
+        answer === true || (answer === "remember" && !!proposal.remember);
+      onClick?.(yes);
       if (answer === "stop") {
         finish(false, "stop");
         onStop?.();
-      } else if (answer !== true) finish(false, "no");
+      } else if (!yes) finish(false, "no");
       else if (read && performance.now() - ready >= settle)
-        finish(true, "allow");
+        finish(answer, "allow");
     };
     const reached = (event) => {
       if (trusted(event)) read = true;
@@ -443,7 +446,7 @@ function approve(
       if (ready) onVisible?.(false);
       const allowed = answer && !!ready && !signal.aborted;
       onEnd?.(allowed ? "allow" : why, words);
-      resolve(allowed);
+      resolve(allowed && answer);
     };
     const cancel = () => finish(false);
     pending = panel;

@@ -75,7 +75,7 @@ test("the bar receives UI data without the privileged Electron event", () => {
   assert.deepEqual(received, ["status", "Ready"]);
 });
 
-function review(decode, tall = 0) {
+function review(decode, tall = 0, data) {
   const sent = [];
   const handlers = {};
   const elements = { preview: { decode, naturalWidth: 240 } };
@@ -105,6 +105,7 @@ function review(decode, tall = 0) {
     {
       picture: "sample",
       details: "<b>sample</b>",
+      ...data,
     },
   );
   return { sent, elements, ready, page: () => handlers.page() };
@@ -147,4 +148,21 @@ test("long text has to be read to its end before Allow works", async () => {
   elements.details.onscroll();
   assert.equal(elements.allow.disabled, false);
   assert.deepEqual(sent.at(-1), ["opensky:read"]);
+});
+
+test("“don’t ask again” shows only when offered, and ignores synthetic clicks", async () => {
+  const without = review(async () => {});
+  await without.ready;
+  assert.equal(without.elements.remember.hidden, true);
+  const { sent, elements, ready } = review(async () => {}, 0, {
+    remember: "Allow and don’t ask again",
+  });
+  await ready;
+  assert.equal(elements.remember.hidden, false);
+  assert.equal(elements.remember.textContent, "Allow and don’t ask again");
+  assert.equal(elements.remember.disabled, false);
+  elements.remember.onclick({ isTrusted: false });
+  assert.equal(sent.length, 2);
+  elements.remember.onclick({ isTrusted: true });
+  assert.deepEqual(sent.at(-1), ["opensky:review", "remember"]);
 });

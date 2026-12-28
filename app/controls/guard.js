@@ -15,7 +15,7 @@ const {
   usesReference,
 } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsHand } = require("./cost");
+const { cost, needsHand, plainReturn, rememberable } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -240,6 +240,8 @@ class Guard {
       pressed,
       lag,
     });
+    // “Don’t ask again” answers, by app and kind, until Opensky quits.
+    this.remembered = new Set();
     this.reset();
   }
   asks(step, item, kind) {
@@ -818,7 +820,19 @@ class Guard {
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
-    if (review && (requireReview || this.asks(step, item, kind))) {
+    // Saved steps and numbers always ask.
+    const key =
+      !requireReview &&
+      item?.number == null &&
+      app?.id &&
+      this.reviewMode() === "matters" &&
+      rememberable(step, { item, app }) &&
+      app.id + "\n" + kind;
+    if (
+      review &&
+      (requireReview ||
+        (!this.remembered.has(key) && this.asks(step, item, kind)))
+    ) {
       const typed = this.typed;
       const words = await this.written(app, item);
       signal.throwIfAborted();
@@ -831,6 +845,7 @@ class Guard {
         app,
         words,
         hand: needsHand(step, kind),
+        remember: !!key,
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");
@@ -845,12 +860,13 @@ class Guard {
       // It also quoted words from one window, so the key must go to that one.
       if (words && !(await this.inWindow(await typed.window, item))) stale();
       signal.throwIfAborted();
+      if (key && answer.remember) this.remembered.add(key);
     }
     const before = { frame, target: item?.target };
     before.place = {
       check,
       box: item && { x: item.left, y: item.top, w: item.w, h: item.h },
-      ordinary: kind === null,
+      ordinary: kind === null || (review && plainReturn(step, { app })),
       background,
     };
     if (!allowed && !background && item && step.action === "click")

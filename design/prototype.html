@@ -3811,6 +3811,9 @@
                   "Send this to Sam?",
                   "“We’re $205 over this month. Let’s cook at home this week?”",
                   "Don’t send",
+                  "",
+                  "",
+                  true,
                 );
                 if (S.mode !== "approve") return;
                 if (ok) {
@@ -4093,14 +4096,14 @@
         );
       const b1 = (l, a) => `<button class="btn sec" ${a}>${l}</button>`,
         b2 = (l, a) => `<button class="btn pri" ${a}>${l}</button>`;
-      const approval = (h, p, no = "Cancel", pic = "", hand = "") =>
+      const approval = (h, p, no = "Cancel", pic = "", hand = "", again) =>
         sheet(
           bar("wait", "Waiting for you"),
-          `<b class="sh">${h}</b><p class="sp2">${p}</p>${pic}<div class="two"><button class="btn sec" id="no">${no}</button><button class="btn pri" id="yes">Allow</button></div>${hand ? `<div class="hear">${hand}</div>` : S.voice ? `<div class="hear">${I.mic}Say “Allow” or “${no}”</div><button class="proto" id="said" style="margin-top:10px">Mock: say “Allow”</button>` : ""}`,
+          `<b class="sh">${h}</b><p class="sp2">${p}</p>${pic}<div class="two"><button class="btn sec" id="no">${no}</button><button class="btn pri" id="yes">Allow</button></div>${again ? '<button class="link" id="again" style="display:block;margin:10px auto 0">Allow and don’t ask again</button>' : ""}${hand ? `<div class="hear">${hand}</div>` : S.voice ? `<div class="hear">${I.mic}Say “Allow” or “${no}”</div><button class="proto" id="said" style="margin-top:10px">Mock: say “Allow”</button>` : ""}`,
           "ask",
         );
-      function ask(h, p, no, pic, hand) {
-        dock(approval(h, p, no, pic, hand));
+      function ask(h, p, no, pic, hand, again) {
+        dock(approval(h, p, no, pic, hand, again));
         const t = tok;
         return new Promise((res, j) => {
           const f = (v) => (e) => {
@@ -4109,6 +4112,7 @@
           };
           $("#no").onclick = f(false);
           $("#yes").onclick = f(true);
+          if ($("#again")) $("#again").onclick = f(true);
           if ($("#said"))
             $("#said").onclick = (e) => {
               e.stopPropagation();

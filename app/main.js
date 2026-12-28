@@ -686,7 +686,13 @@ const guard = new Guard({
     // The click on Allow belongs to the review. Subsequent input still pauses.
     if (allowed && driver.gnome && !proposal.signal.aborted)
       await driver.reviewed();
-    return allowed && { clicks: +clicked, strokes: pressed };
+    return (
+      allowed && {
+        clicks: +clicked,
+        strokes: pressed,
+        remember: allowed === "remember",
+      }
+    );
   },
   clicks: () => driver.clicks?.(),
   strokes: () => driver.strokes?.(),

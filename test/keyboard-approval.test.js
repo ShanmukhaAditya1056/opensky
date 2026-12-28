@@ -112,7 +112,7 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
       async approve({ step }) {
         state.approvals.push(step.action);
         if (step.action !== "click") await state.onReview?.();
-        return true;
+        return state.answer ?? true;
       },
     },
     "node:timers/promises": {
@@ -1620,4 +1620,17 @@ test("Stop during a slow X11 lookup discards its screen selection", async () => 
   assert.equal(desk.shared(), 1);
   await desk.place();
   assert.equal(desk.shared(), 2);
+});
+
+test("“don’t ask again” in the question reaches the next request", async () => {
+  const desk = desktop("win32");
+  desk.config.reviewMode = "matters";
+  desk.app = { pid: 1, id: "chrome.exe", name: "Chrome" };
+  desk.answer = "remember";
+  await desk.act([press]);
+  // A new request starts over.
+  desk.guard.reset();
+  await desk.act([press]);
+  assert.deepEqual(desk.approvals, ["press"]);
+  assert.equal(desk.keys.length, 2);
 });

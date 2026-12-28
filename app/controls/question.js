@@ -57,7 +57,7 @@ const verbs = {
   right_click: "Right-click “{name}”?",
 };
 function question(
-  { step, item, kind, app, words = "", hand, browser },
+  { step, item, kind, app, words = "", hand, browser, remember },
   tr,
   { voice = false, keys = "", platform = process.platform } = {},
 ) {
@@ -167,6 +167,16 @@ function question(
     : spoken
       ? tr("Say “Allow” or “{no}”", { no })
       : keys && tr("{keys} allows. Esc cancels.", { keys });
-  return { title, details, no, yes: tr("Allow"), how, spoken, click };
+  const always = remember ? tr("Allow and don’t ask again") : "";
+  return {
+    title,
+    details,
+    no,
+    yes: tr("Allow"),
+    remember: always,
+    how,
+    spoken,
+    click,
+  };
 }
 module.exports = { question, visible, keyNames };
