@@ -30,7 +30,7 @@
       "إفتح الحاسبة"
     ],
     "browser": "افتح المتصفح",
-    "stop": "توقف",
+    "stop": ["توقف", "قف"],
     "listening": "أستمع",
     "working": "جارٍ التنفيذ",
     "done": "تم"
@@ -100,7 +100,7 @@
     "up": ["Scrolle nach oben", "Scroll nach oben", "Nach oben scrollen"],
     "calculator": ["Öffne den Taschenrechner", "Rechner öffnen"],
     "browser": ["Öffne den Browser", "Browser öffnen"],
-    "stop": ["Stopp", "Halt"],
+    "stop": ["Stopp", "Halt", "Hör auf"],
     "listening": "Hört zu",
     "working": "In Arbeit",
     "done": "Erledigt"
@@ -292,7 +292,7 @@
     "up": ["Scorri in alto", "Scorri verso l’alto", "Scorri su"],
     "calculator": "Apri la calcolatrice",
     "browser": "Apri il browser",
-    "stop": ["Fermati", "Ferma"],
+    "stop": ["Fermati", "Ferma", "Basta"],
     "listening": "In ascolto",
     "working": "In corso",
     "done": "Fatto"
@@ -302,7 +302,7 @@
     "up": ["上にスクロール", "上にスクロールして", "上へスクロールして"],
     "calculator": ["電卓を開いて", "電卓を開く", "電卓を開いてください"],
     "browser": ["ブラウザを開いて", "ブラウザーを開いて"],
-    "stop": ["ストップ", "止まって", "止めて"],
+    "stop": ["ストップ", "止まって", "止めて", "やめて"],
     "listening": "聞き取り中",
     "working": "処理中",
     "done": "完了"
@@ -472,7 +472,7 @@
     "up": "Derulează în sus",
     "calculator": "Deschide calculatorul",
     "browser": "Deschide browserul",
-    "stop": ["Oprește-te", "Stop"],
+    "stop": ["Oprește-te", "Stop", "Oprește"],
     "listening": "Ascult",
     "working": "Lucrez",
     "done": "Gata"

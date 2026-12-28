@@ -614,6 +614,7 @@ test("only a whole “Allow” allows, and no is easy", () => {
     "dont send",
     "No",
     "Stop.",
+    "Stopp",
     "¡Para!",
     "停止",
     "Stop, please.",
