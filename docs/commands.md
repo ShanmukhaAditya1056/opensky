@@ -123,6 +123,7 @@ It’s the same as pressing the app’s ✕. No question comes first. If the app
 | Type | What happens |
 | --- | --- |
 | `scroll down` · `scroll up 400` | Scroll under the pointer. The default amount is 600. Accepts integers up to 3000. Actual distance depends on the system. |
+| `scroll right` · `scroll left 400` | Scroll sideways under the pointer, with the same amounts. English only. |
 | `scroll down a bit` · `scroll up a little` | A smaller scroll of 200. |
 | `a little more` · `a bit more` | Scroll another 200 in the same direction within 15 seconds of a successful local scroll. An intervening command or **Stop** clears the direction. |
 | `再滚动一点` · `再滾動一點` · `再捲動一點` | The same follow-up works with **Language** set to Automatic or Chinese. Try `向下滚动`, then `再滚动一点`. |

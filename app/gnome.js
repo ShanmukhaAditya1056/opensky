@@ -443,10 +443,12 @@ function gnome(options) {
         button: button === "right" ? "right" : "left",
         count,
       }),
-    async scroll(dy) {
-      if (!dy) return;
-      const steps = Math.sign(dy) * Math.max(1, Math.round(Math.abs(dy) / 100));
-      await portal.call("scroll", { steps });
+    async scroll(dy, dx) {
+      const amount = dx || dy;
+      if (!amount) return;
+      const steps =
+        Math.sign(amount) * Math.max(1, Math.round(Math.abs(amount) / 100));
+      await portal.call("scroll", dx ? { steps, axis: 1 } : { steps });
     },
     press: (names) =>
       portal.call("press", {

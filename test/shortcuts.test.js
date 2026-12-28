@@ -609,3 +609,32 @@ test("open still rejects web addresses and anything unlisted", () => {
       text,
     );
 });
+
+test("scroll left and right are built in, and take one axis only", () => {
+  assert.deepEqual(local("scroll right"), { action: "scroll", dx: 600 });
+  assert.deepEqual(local("Scroll left a bit."), { action: "scroll", dx: -200 });
+  assert.deepEqual(local("scroll left 400"), { action: "scroll", dx: -400 });
+  assert.equal(local("scroll right and click"), undefined);
+  let now = 10;
+  const commands = new LocalCommands(() => now);
+  commands.completed(commands.match("scroll left"));
+  assert.deepEqual(commands.match("a little more"), {
+    action: "scroll",
+    dx: -200,
+  });
+  const scroll = (amounts) => validate([{ action: "scroll", ...amounts }])[0];
+  assert.deepEqual(scroll({ dx: 300 }), { action: "scroll", dx: 300 });
+  assert.deepEqual(scroll({ dx: 300, dy: 0 }), { action: "scroll", dx: 300 });
+  assert.deepEqual(scroll({ dy: 300, dx: 0 }), { action: "scroll", dy: 300 });
+  // Nothing to scroll is allowed sideways too, as it is up and down.
+  assert.deepEqual(scroll(local("scroll right 0")), local("scroll right 0"));
+  assert.deepEqual(scroll({ dx: 0 }), { action: "scroll", dx: 0 });
+  for (const amounts of [
+    {},
+    { dx: 300, dy: 300 },
+    { dx: 3001 },
+    { dx: 1.5 },
+    { dx: "300" },
+  ])
+    assert.throws(() => scroll(amounts), /Invalid scroll/);
+});

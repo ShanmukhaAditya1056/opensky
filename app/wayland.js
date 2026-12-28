@@ -83,7 +83,7 @@ function waylandCommands(env, exec) {
       (step.x !== 0 || step.y !== 0 || step.w !== 1000 || step.h !== 1000)
     )
       throw Error("Invalid region");
-    if (step.action === "scroll" && !step.dy) return;
+    if (step.action === "scroll" && !(step.dx || step.dy)) return;
     // Check that the IPC socket belongs to the session with our bar in focus.
     if ((await active(signal)).pid !== process.pid)
       throw Error("Check your niri or Sway session.");
@@ -105,7 +105,12 @@ function waylandCommands(env, exec) {
     if (step.action === "scroll") {
       await exec(
         "wlrctl",
-        ["pointer", "scroll", String(scrollSteps(step.dy)), "0"],
+        [
+          "pointer",
+          "scroll",
+          String(step.dx ? 0 : scrollSteps(step.dy)),
+          String(step.dx ? scrollSteps(step.dx) : 0),
+        ],
         undefined,
         signal,
       );

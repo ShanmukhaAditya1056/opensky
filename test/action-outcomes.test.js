@@ -740,3 +740,25 @@ test("late pictures of a slow Windows app don’t read as a click that did nothi
   // Where pictures aren't late, nothing takes longer.
   assert((await after(Infinity, 0)).took <= 700);
 });
+// The same pictures turned on their side: what was down is now right.
+const turned = ({ width, height, bytes }) => {
+  const out = Buffer.alloc(bytes.length);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      bytes.copy(
+        out,
+        (x * height + y) * 4,
+        (y * width + x) * 4,
+        (y * width + x) * 4 + 4,
+      );
+  return { width: height, height: width, bytes: out };
+};
+test("verify sideways movement in the requested direction", () => {
+  const a = turned(frame());
+  const at = { x: 550, y: 200, dx: 600 };
+  assert.equal(scrollMoved(a, turned(frame(37, "all", 4)), at), true);
+  assert.equal(scrollMoved(a, turned(frame(-13)), { ...at, dx: -130 }), true);
+  assert.equal(scrollMoved(a, turned(frame(-13)), at), false);
+  // Up and down isn't sideways.
+  assert.equal(scrollMoved(frame(), frame(37), at), false);
+});

@@ -339,11 +339,15 @@ test("X11 keeps approval modifiers out of clicks and wheel events", async () => 
   await driver.scroll(-300);
   await driver.scroll(100);
   await driver.scroll(0);
+  await driver.scroll(undefined, 200);
+  await driver.scroll(undefined, -100);
   assert.deepEqual(calls, [
     ["click", "--clearmodifiers", "--repeat", "2", "1"],
     ["click", "--clearmodifiers", "--repeat", "1", "--delay", "12", "3"],
     ["click", "--clearmodifiers", "--repeat", "3", "--delay", "12", "4"],
     ["click", "--clearmodifiers", "--repeat", "1", "--delay", "12", "5"],
+    ["click", "--clearmodifiers", "--repeat", "2", "--delay", "12", "7"],
+    ["click", "--clearmodifiers", "--repeat", "1", "--delay", "12", "6"],
   ]);
 });
 test("X11 never starts a cancelled shortcut or retries a failed key", async () => {

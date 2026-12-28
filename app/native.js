@@ -105,7 +105,9 @@ function quartz() {
           emit(e);
         }
     },
-    scroll: (dy) => emit(wheel(null, 0, 1, -dy)),
+    // The second wheel is the sideways one. There, positive is to the left.
+    scroll: (dy = 0, dx) =>
+      emit(dx ? wheel(null, 0, 2, 0, "int32_t", -dx) : wheel(null, 0, 1, -dy)),
     // Where the last key of a shortcut is on this Mac's keyboard, and whether a
     // digit needs Shift there.
     ...macKeys(ffi),
@@ -515,9 +517,11 @@ function windows() {
       // Windows reports the button itself, whichever way they are swapped.
       if (count > 1) held.twice(flag === 8 ? 2 : 1);
     },
-    scroll(dy) {
+    scroll(dy, dx) {
       mayUse(active(), windowAt(this.cursorPixels()));
-      mouse(2048, 0, 0, -dy >>> 0, 0);
+      // MOUSEEVENTF_HWHEEL or MOUSEEVENTF_WHEEL
+      if (dx) mouse(4096, 0, 0, dx >>> 0, 0);
+      else mouse(2048, 0, 0, -dy >>> 0, 0);
     },
     key: (code, down) => key(code, down),
     // The usual key for / has # on a German keyboard, where / is Shift + 7. With

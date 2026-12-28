@@ -3079,7 +3079,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       const send = (place) => {
         checkCapture?.();
         checkDisplay();
-        if (a === "scroll") return driver.scroll(s.dy);
+        if (a === "scroll") return driver.scroll(s.dy, s.dx);
         tapPointer();
         return clicking(place);
       };
@@ -3164,7 +3164,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       }
       if (a === "scroll") {
         await check();
-        await driver.scroll(s.dy);
+        await driver.scroll(s.dy, s.dx);
       }
       // It arrived. Where the mouse goes now makes no difference to it.
       steering = false;

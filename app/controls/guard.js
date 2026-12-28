@@ -65,7 +65,9 @@ function upToNextLook(steps) {
     note: `Step ${end + 1} and later were not sent. A click or closing a window needs a picture from after the last change. Inspect the new image and decide about the rest again.`,
   };
 }
-function signature({ action, x, y, dy, text }, item) {
+// Which way a step scrolls, so that sideways isn't taken for up and down.
+const way = ({ dx, dy }) => (dx ? "x" : "") + Math.sign(dx || dy || 0);
+function signature({ action, x, y, dy, dx, text }, item) {
   if (action.includes("click")) {
     if (!item) {
       return Number.isFinite(x) && Number.isFinite(y)
@@ -74,7 +76,7 @@ function signature({ action, x, y, dy, text }, item) {
     }
     return JSON.stringify([action, item.target.window, item.target.control.id]);
   }
-  if (action === "scroll") return JSON.stringify([action, dy]);
+  if (action === "scroll") return JSON.stringify([action, dy, dx]);
   return JSON.stringify([action, text]);
 }
 function repeats(attempt, retry) {
@@ -781,7 +783,7 @@ class Guard {
           (action === "type" && step.action === "type") ||
           (action === "scroll" &&
             step.action === "scroll" &&
-            direction === Math.sign(step.dy)) ||
+            direction === way(step)) ||
           repeats(this.attempt, attempt) ||
           (point && repeats(signature(step), point)),
       );
@@ -1493,6 +1495,7 @@ class Guard {
           ...scrolling,
           mouse: scrolling.mouse?.(),
           dy: step.dy,
+          ...(step.dx && { dx: step.dx }),
         });
       return (
         frame === earlier ||
@@ -1813,7 +1816,7 @@ class Guard {
           attempt: step.action === "type" ? null : this.attempt,
           point: local ? signature(step) : null,
           action: step.action,
-          direction: Math.sign(step.dy || 0),
+          direction: way(step),
         });
       }
     } else {

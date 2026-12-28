@@ -190,7 +190,7 @@ function createRunner({
       }
       if (a === "scroll") {
         await check();
-        await send("scroll", s.dy);
+        await send("scroll", s.dy, ...(s.dx ? [s.dx] : []));
       }
       if (a === "press") await send("press", s.text, signal, keyTarget);
       // Paced like the app, stopping once the foreground window changes. Each

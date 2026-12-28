@@ -22,6 +22,12 @@ test("a long scroll is cut to one that can be confirmed", () => {
   validate(inReach([scroll(3000)]));
 });
 
+test("a long sideways scroll is cut the same way", () => {
+  const side = (dx) => ({ action: "scroll", dx, effect: "none" });
+  const steps = [side(3000), side(-1500), side(120)];
+  assert.deepEqual(inReach(steps), [side(360), side(-360), side(120)]);
+});
+
 test("only the AI's scrolls are cut, not what somebody typed", async () => {
   // main.js can't be loaded in a test, so this runs its own act().
   const main = fs
