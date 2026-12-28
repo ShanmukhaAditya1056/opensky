@@ -117,7 +117,7 @@ With Gemini Live, start Opensky from a checkout with `OPENSKY_TIMING=1`. Quit an
 $env:OPENSKY_TIMING="1"; npm start
 ```
 
-Each stage prints a line in that terminal, with the time since the line before and since the request began. A spoken request begins at the last sound of your voice. Loud noise while the AI thinks can move that start, so compare a few runs in a quiet room. Only stage names, action types and milliseconds are printed. Nothing is saved.
+Each stage prints a line in that terminal, with the time since the line before and since the request began. A spoken request begins at the last sound of your voice. Loud noise while the AI thinks can move that start, so compare a few runs in a quiet room. Only stage names, action types and milliseconds are printed. Nothing is saved. If an AI’s reply can’t be used, a `[reason]` line gives the technical reason, also with ChatGPT.
 
 | Line | What had just happened |
 | --- | --- |

@@ -304,4 +304,11 @@ function unsure(tr, reason, canLook = true) {
       : { right: dismiss(tr("OK")) }),
   };
 }
-module.exports = { trouble, unanswered, unsure, kind, googleLocationError };
+module.exports = {
+  trouble,
+  unanswered,
+  unsure,
+  unusable,
+  kind,
+  googleLocationError,
+};

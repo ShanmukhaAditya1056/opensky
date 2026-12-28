@@ -115,7 +115,7 @@ const {
 const { computerCheck, desktopCommand } = require("./diagnostics");
 const { setOption } = require("./options");
 const { checkKey, inspectServer, localServer } = require("./connections");
-const { trouble, unanswered, unsure } = require("./trouble");
+const { trouble, unanswered, unsure, unusable } = require("./trouble");
 const { serviceName, isLive } = require("./ai");
 const { Hotkey, labels } = require("./hotkey");
 const { useConnectorFolder, installConnector } = require("./connector");
@@ -399,6 +399,8 @@ function problem(message) {
     });
   if (original.startsWith("Paused · ") || original === "Cancelled")
     return end("notice", paused(tr(message)));
+  // The screen says it plainly. Its fixed technical reason helps find why.
+  if (timing.on && unusable.test(original)) console.log("[reason]", original);
   end(
     "notice",
     trouble(message, {
