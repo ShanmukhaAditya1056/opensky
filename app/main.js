@@ -66,6 +66,7 @@ const {
 const { saveFile } = require("./save-file");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const { closeApp } = require("./close-app");
+const { timing } = require("./timing");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -666,6 +667,7 @@ const guard = new Guard({
           pressed++;
         },
       });
+      timing.mark("question closed");
       // Only a click in the question moves the keyboard. After a timeout the
       // person may be typing in the bar.
       // Clicking its text brings Opensky forward too, whatever answers it.
@@ -2849,6 +2851,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
           requireReview: !!resolveStep,
           background,
         });
+    timing.mark("checked " + a);
     if (token !== epoch) throw Error("Cancelled");
     if (windowOnly.active && a === "click" && !before.pressed)
       throw Error(unsupported);
@@ -2902,6 +2905,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     starts({ strokes: mac && a === "press" ? 1 : 0 });
     const stays = !localOnly && target ? guard.stays() : null;
     const verify = async () => {
+      timing.mark("sent " + a);
       if (localOnly) return;
       if (token !== epoch) throw Error("Cancelled");
       if (a === "move") return guard.hover(s, before);
@@ -2920,6 +2924,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
             : null,
         still,
       });
+      timing.mark("looked after " + a);
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
     };
     if (before.pressed) {

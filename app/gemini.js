@@ -25,6 +25,7 @@ const { untrusted } = require("./certificates");
 const { googleLocationError } = require("./trouble");
 const { ProxiedSocket } = require("./proxy");
 const { changed } = require("./controls/guard");
+const { timing } = require("./timing");
 
 const jpeg = "data:image/jpeg;base64,";
 const frameInterval = 1000;
@@ -319,6 +320,9 @@ class Gemini {
     if (this.ws.bufferedAmount > 1024 * 1024)
       return this.fail("Gemini Live upload stalled. Check your connection.");
     this.send(this.wire.audio(data.toString("base64")));
+    // Until a first step, a request counts from the last sound of the voice.
+    if (timing.on && !this.turn?.rounds && !this.turn?.asked && isLoud(data))
+      timing.start();
     // OpenRouter can deliver speech_stopped without a speech_started event.
     // Cancel a running batch locally while the provider detects the new turn.
     if (!this.direct && this.turn) {
@@ -364,6 +368,7 @@ class Gemini {
     if (this.closed) return;
     const turn = this.begin();
     turn.preparing = true;
+    timing.start();
     await this.connect();
     if (this.turn !== turn) return;
     const data = await this.screen.update(this.direct);
@@ -383,6 +388,7 @@ class Gemini {
       data,
     ))
       this.send(message);
+    timing.mark("typed request and screen sent");
   }
   // Only constrain the next tool call. A transcript never triggers input by itself.
   expect(turn, raw) {
@@ -458,6 +464,7 @@ class Gemini {
         const turn = this.begin();
         turn.requestFrame = this.screen?.previous;
         turn.requestVersion = this.screen?.version;
+        timing.mark("Google heard speech");
       }
     }
     const turn = this.turn;
@@ -487,7 +494,10 @@ class Gemini {
       }
       this.deadline(turn);
     }
-    if (e.calls?.length) return this.execute(turn, e.calls);
+    if (e.calls?.length) {
+      timing.mark("Google asked for a step");
+      return this.execute(turn, e.calls);
+    }
     if (e.done) {
       // Native NON_BLOCKING tools close the originating model turn before
       // generating a follow-up. The router folds the calls into response.done.
@@ -504,6 +514,7 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
+      timing.mark("answer done");
       const reply = finalReply(turn).trim();
       // Silence after a plan that didn't run doesn't mean that it's done.
       if (!lost && (reply || !turn.corrected)) this.done(reply || "Done");
@@ -700,6 +711,7 @@ class Gemini {
         this.turn = null;
         turn.controller.abort();
         clearTimeout(this.timer);
+        timing.mark("answer done");
         this.done(turn.target ? "Marked · " + turn.target : "Done");
         this.renewIfIdle();
         return;
@@ -717,6 +729,7 @@ class Gemini {
       turn.handed = turn.toolTurn;
       for (const message of this.wire.results(results, view.data))
         this.send(message);
+      timing.mark("result and new screen sent");
     } catch (e) {
       if (this.turn === turn) throw e;
     }

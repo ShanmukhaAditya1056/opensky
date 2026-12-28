@@ -109,6 +109,28 @@ The spoken test uses `say` and `afconvert` on macOS. On other platforms, or with
 
 To measure the app without an API call, run `npm run smoke` in a graphical session. It times a local `label` command from submission to the update of the Electron overlay, before the display refreshes.
 
+## Where does a request spend its time?
+
+With Gemini Live, start Opensky from a checkout with `OPENSKY_TIMING=1`. Quit any running Opensky first. In PowerShell:
+
+```sh
+$env:OPENSKY_TIMING="1"; npm start
+```
+
+Each stage prints a line in that terminal, with the time since the line before and since the request began. A spoken request begins at the last sound of your voice. Loud noise while the AI thinks can move that start, so compare a few runs in a quiet room. Only stage names, action types and milliseconds are printed. Nothing is saved.
+
+| Line | What had just happened |
+| --- | --- |
+| Google heard speech | Google noticed your voice |
+| typed request and screen sent | Your words and a picture left |
+| Google asked for a step | The AI answered with a step |
+| checked click | The checks before the step passed, including any question |
+| question closed | You answered, or it timed out |
+| sent click | The input went out |
+| looked after click | The screen was checked for a result |
+| result and new screen sent | The AI got the result |
+| answer done | The AI finished |
+
 ## Local models
 
 I used a Mac with an M3 Max, 48 GB of unified memory and macOS 27.2.1. These are three different tasks. Each clock starts after any setup shown separately. The test clients use prepared inputs and record proposed actions. They have no access to your microphone, live desktop or input driver.
