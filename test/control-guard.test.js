@@ -192,10 +192,7 @@ test("pointing takes the same polite words as other built-in commands", async ()
   ]) {
     const { guard, events } = setup();
     assert.equal(await guard.point(input), true, input);
-    assert.deepEqual(events, [
-      "matches",
-      { action: "label", x: 500, y: 500, text: "Search button" },
-    ]);
+    assert.deepEqual(events, ["matches", ring("Search button")]);
   }
   // Other requests still go to the AI in one piece.
   for (const input of [
