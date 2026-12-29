@@ -743,10 +743,11 @@ class Guard {
     // knows who has the keyboard and the screen changed.
     if (this.unplaced && keys(step) && needsReview(step)) redrawn(step);
     const click = step.action.includes("click");
-    let item =
+    const items =
       click && step.x != null && observation
-        ? hit(await (observation.map ??= this.map()), step.x, step.y)
-        : null;
+        ? await (observation.map ??= this.map())
+        : [];
+    let item = hit(items, step.x, step.y);
     signal.throwIfAborted();
     const goal = capture?.goal;
     if (
@@ -827,7 +828,9 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review && !background ? this.front() : null;
-    const kind = review ? cost(step, { item, app }) : null;
+    const near = (other) => item && Math.abs(other.y - item.y) < 300;
+    const around = items.filter(near).map(({ name }) => name);
+    const kind = review ? cost(step, { item, around, app }) : null;
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
@@ -837,7 +840,7 @@ class Guard {
       item?.number == null &&
       app?.id &&
       this.reviewMode() === "matters" &&
-      rememberable(step, { item, app }) &&
+      rememberable(step, { item, around, app }) &&
       app.id + "\n" + kind;
     if (
       review &&
@@ -876,6 +879,7 @@ class Guard {
     const before = { frame, target: item?.target };
     // Someone chose or allowed exactly this one, so no other one will do.
     before.exact = !!(goal || allowed || background || observation?.exact);
+    before.unique = item?.unique;
     before.place = {
       check,
       box: item && { x: item.left, y: item.top, w: item.w, h: item.h },
@@ -1027,10 +1031,7 @@ class Guard {
         ok = await press(item.target);
         if (ok === "changed" && !paused) {
           const again = await this.sameControl(before, step);
-          const now = again && (await this.read());
-          signal.throwIfAborted();
-          if (again && this.patchMatches(frame, now, step))
-            ok = await press(again);
+          if (again) ok = await press(again);
         }
       } finally {
         finished = true;
@@ -1067,18 +1068,27 @@ class Guard {
   }
   // A page can put the same button there anew, such as after a reload or when a
   // list is brought up to date. The old one is gone then, and nothing was sent.
-  // It has to be in the same window and place with the same name and state. The
-  // caller checks that it looks the same too.
+  // It has to be in the same window and place with the same name and state, and
+  // look the same. In a list with the same button in every row, a new row can
+  // have moved another one there. What tells the rows apart can be far from it,
+  // so the whole row has to look the same too. And nothing else may have had
+  // that name, before or after.
   async sameControl(before, step) {
-    if (before.exact) return null;
+    if (before.exact || !before.unique) return null;
     const again = hit(await this.map(), step.x, step.y);
     this.signal.throwIfAborted();
     const { window, control } = again?.target ?? {};
-    const { target } = before;
+    const { target, frame } = before;
     if (
+      !again?.unique ||
       window !== target.window ||
       !isDeepStrictEqual({ ...control, id: 0 }, { ...target.control, id: 0 })
     )
+      return null;
+    const now = await this.read();
+    this.signal.throwIfAborted();
+    const row = { x: 0, y: again.top, w: 1000, h: again.h };
+    if (![null, row].every((area) => this.patchMatches(frame, now, step, area)))
       return null;
     this.attempt = signature(step, again);
     return (before.target = again.target);

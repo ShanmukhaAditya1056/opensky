@@ -1375,8 +1375,7 @@ test("a control that its page put there anew is clicked once", async () => {
     ]) {
       const other = await start({ link, ...then });
       assert.match(await again(other), /was not sent.*Inspect/);
-      const seen = link && then.look ? ["old", "new"] : ["old"];
-      assert.deepEqual(other.sent, seen);
+      assert.deepEqual(other.sent, ["old"]);
     }
     // It went away once more. Looking for it twice is enough.
     const twice = await start({ link, again: link ? false : "changed" });
@@ -1393,6 +1392,88 @@ test("a control that its page put there anew is clicked once", async () => {
     chosen.run = run;
     await assert.rejects(go(chosen), changed);
     assert.deepEqual(chosen.sent, ["old"]);
+  }
+});
+test("a new row can't move another row's button under a click", async () => {
+  // Every row has the same button, and what tells the rows apart is far from it.
+  const row = (i) => 100 + i * 100;
+  for (let i = 0; i < 5; i++) {
+    places["subject" + i] = box(100, row(i), 260, 20);
+    places["preview" + i] = box(900, row(i) - 10, 100, 40);
+  }
+  const shade = { revision: 40, draft: 90, older: 140, fresh: 190 };
+  const open = async (first, then, { link, name, cut, same, low } = {}) => {
+    const desk = desktop();
+    let rows, load;
+    const opened = [];
+    const show = (list) => {
+      rows = list;
+      load = same ? 1 : (load ?? 0) + 1;
+      desk.shades = {};
+      for (const [i, mail] of list.entries()) {
+        desk.draw("subject" + i, shade[mail]);
+        desk.draw("preview" + i, 200);
+      }
+    };
+    desk.run = (op, { control } = {}) => {
+      if (op === "snapshot") {
+        const role = link ? "link" : "button";
+        const controls = rows.map((mail, i) => ({
+          id: load + "-" + i,
+          role,
+          name: name?.(mail) ?? "Preview",
+          ...places["preview" + i],
+        }));
+        if (low)
+          controls.push({ ...controls[0], id: "0-9", y: bounds.height - 20 });
+        return { window: "browser", truncated: cut === load, controls };
+      }
+      const [from, i] = control.id.split("-").map(Number);
+      if (from !== load) return op === "press" && "changed";
+      if (op === "press") opened.push(rows[i]);
+      return true;
+    };
+    show(first);
+    await desk.look();
+    const at = first.indexOf("draft");
+    const step = {
+      action: "click",
+      x: (950 * 1000) / 1440,
+      y: ((row(at) + 10) * 1000) / 900,
+      effect: "none",
+    };
+    show(then);
+    try {
+      const before = await desk.guard.before(step, fine);
+      if (!before.pressed) {
+        await desk.guard.recheck(before, step);
+        opened.push(rows[at]);
+      }
+      return opened;
+    } catch (error) {
+      assert.match(error.message, changed);
+      assert.match(await desk.guard.lookAgain(error), /was not sent.*Inspect/);
+      return opened;
+    }
+  };
+  const mails = ["revision", "draft", "older", "older"];
+  const own = { name: (mail) => "Preview " + mail };
+  for (const link of [false, true]) {
+    // New mail, or one that went away. The button and its place stay the same.
+    assert.deepEqual(await open(mails, ["fresh", ...mails], { link }), []);
+    assert.deepEqual(await open(mails, mails.slice(1), { link }), []);
+    assert.deepEqual(await open(["draft", "older"], ["older"], { link }), []);
+    assert.deepEqual(await open(["draft"], ["fresh", "draft"], { link }), []);
+    assert.deepEqual(await open(["draft"], ["fresh"], { link }), []);
+    // A row that is only partly on the screen counts too.
+    assert.deepEqual(await open(["draft"], ["draft"], { link, low: 1 }), []);
+    // Nobody knows what a list that was cut short leaves out.
+    for (const cut of [1, 2])
+      assert.deepEqual(await open(["draft"], ["draft"], { link, cut }), []);
+    // The same list again, where the names tell or the buttons stayed.
+    assert.deepEqual(await open(mails, mails, { link, ...own }), ["draft"]);
+    assert.deepEqual(await open(["draft"], ["draft"], { link }), ["draft"]);
+    assert.deepEqual(await open(mails, mails, { link, same: 1 }), ["draft"]);
   }
 });
 test("a window that came forward can show more around an ordinary click", async () => {
