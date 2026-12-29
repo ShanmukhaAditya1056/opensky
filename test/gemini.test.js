@@ -1,7 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { setImmediate: flush } = require("node:timers/promises");
+const {
+  setImmediate: flush,
+  setTimeout: wait,
+} = require("node:timers/promises");
 const { Gemini } = require("../app/gemini");
 const { longPause } = require("../app/commands");
 const { upToNextLook } = require("../app/controls/guard");
@@ -111,7 +114,10 @@ test("Google setup blocks media until handshake and typed input starts no backgr
   assert.match(config.systemInstruction.parts[0].text, /test preferences/);
   // It has to answer in sound, but nobody hears it (#990).
   assert.match(config.systemInstruction.parts[0].text, /only as text/);
-  assert.deepEqual(config.contextWindowCompression, { slidingWindow: {} });
+  assert.deepEqual(config.contextWindowCompression, {
+    triggerTokens: "24000",
+    slidingWindow: { targetTokens: "12000" },
+  });
   // A spoken request starts from these frames alone.
   assert.deepEqual(config.generationConfig, {
     responseModalities: ["AUDIO"],
@@ -888,6 +894,42 @@ test("an error during a Gemini Live request is a limit only if it says so", asyn
     assert.equal(page.id, id, JSON.stringify(event));
     assert.equal(page.right.act, id === "limit" ? "setup:ai" : "retry");
   }
+});
+test("Gemini Live backs off from a rate limit before the session starts", async (t) => {
+  const refuse = [
+    (ws) =>
+      ws.emit("unexpected-response", null, { statusCode: 429, resume() {} }),
+    (ws) => ws.emit("close", 1011, Buffer.from("Resource has been exhausted")),
+    (ws) => ws.message({ error: { code: 429, status: "RESOURCE_EXHAUSTED" } }),
+  ];
+  for (const limit of refuse) {
+    const { bot, errors } = setup(t);
+    bot.backoff = 2;
+    const pending = assert.rejects(bot.voiceReady(), /rate limit reached/);
+    const sockets = new Set();
+    for (let attempt = 0; attempt < 4; attempt++) {
+      for (let i = 0; i < 50 && (!bot.ws || sockets.has(bot.ws)); i++)
+        await wait(1);
+      if (!bot.ws) break;
+      sockets.add(bot.ws);
+      limit(bot.ws);
+    }
+    await pending;
+    await wait(40);
+    assert.equal(bot.ws, null);
+    assert.equal(sockets.size, 4);
+    assert.deepEqual(errors, []);
+  }
+});
+test("Stop ends the wait after a Gemini Live rate limit", async (t) => {
+  const { bot } = setup(t);
+  bot.backoff = 2;
+  const pending = bot.voiceReady();
+  bot.ws.emit("unexpected-response", null, { statusCode: 429, resume() {} });
+  bot.close();
+  await pending;
+  await wait(20);
+  assert.equal(bot.ws, null);
 });
 test("Gemini Live keeps key guidance for authentication failures", async (t) => {
   for (const provider of ["gemini", "routerlive"]) {

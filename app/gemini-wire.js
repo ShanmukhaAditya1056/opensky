@@ -64,7 +64,12 @@ function google(key, model, preferences, tool = baseTool) {
         realtimeInputConfig: {
           automaticActivityDetection: { silenceDurationMs: 260 },
         },
-        contextWindowCompression: { slidingWindow: {} },
+        // Every turn counts the whole context against the per-minute limit.
+        // Without thresholds it grows to most of the model's window first.
+        contextWindowCompression: {
+          triggerTokens: "24000",
+          slidingWindow: { targetTokens: "12000" },
+        },
         sessionResumption: handle ? { handle } : {},
         tools: [
           {

@@ -1062,6 +1062,8 @@ const korean = {
   // Messages that reach the translator after something went wrong.
   "Waiting for a screen image. Retry your request.":
     "화면 이미지를 아직 받지 못했습니다. 다시 요청하세요.",
+  "Gemini Live is rate limited. Retrying…":
+    "Gemini Live 요청 한도에 도달했습니다. 다시 시도하는 중…",
   "Gemini Live upload stalled. Check your connection.":
     "Gemini Live로 데이터를 보내는 데 시간이 너무 오래 걸립니다. 인터넷 연결을 확인하세요.",
   "Choose a Gemini Live model in Settings.":
@@ -2158,6 +2160,8 @@ const simplifiedChinese = {
     "已暂停 · 无法确认这个按钮，因此没有再次点击。",
   "Waiting for a screen image. Retry your request.":
     "还没有收到屏幕画面。请重新发出指令。",
+  "Gemini Live is rate limited. Retrying…":
+    "Gemini Live 已达到速率限制。正在重试…",
   "Gemini Live upload stalled. Check your connection.":
     "发送到 Gemini Live 的数据停滞了。请检查网络连接。",
   "Choose a Gemini Live model in Settings.":
@@ -3248,6 +3252,8 @@ const traditionalChinese = {
     "已暫停 · 無法確認這個按鈕，因此沒有再次點按。",
   "Waiting for a screen image. Retry your request.":
     "尚未收到螢幕畫面。請重新發出指令。",
+  "Gemini Live is rate limited. Retrying…":
+    "Gemini Live 已達到速率限制。正在重試…",
   "Gemini Live upload stalled. Check your connection.":
     "傳送到 Gemini Live 的資料停滯了。請檢查網路連線。",
   "Choose a Gemini Live model in Settings.":

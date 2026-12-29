@@ -167,6 +167,8 @@ class Gemini {
     );
     this.rate = this.wire.rate;
     this.seen = new Set();
+    // The first wait after a rate limit, in milliseconds. It doubles.
+    this.backoff = 2000;
   }
   async voiceReady() {
     await this.connect();
@@ -175,7 +177,7 @@ class Gemini {
     if (this.closed) return Promise.resolve();
     return (this.connection ??= this.open());
   }
-  open(retry = true) {
+  open(retry = true, limits = 0) {
     return new Promise((resolve, reject) => {
       const { url, headers } = this.wire;
       const ws = (this.ws = new this.Socket(url, {
@@ -198,17 +200,26 @@ class Gemini {
         () => fail("Gemini Live connection timed out."),
         15000,
       );
-      const retryHandshake = () => {
+      const reopen = (wait, again, limited) => {
         // No session was established, so no input or action is replayed.
         this.finishConnect = null;
         this.disconnect({ keepDeadline: true });
-        const retrying = delay(400).then(() =>
+        const retrying = delay(wait).then(() =>
           this.closed || this.connection !== retrying
             ? undefined
-            : this.open(false),
+            : this.open(again, limited),
         );
         this.connection = retrying;
         resolve(retrying);
+      };
+      const retryHandshake = () => reopen(400, false, limits);
+      // Wait longer each time, and not the same time as everyone else. A
+      // session that already started is never opened again on its own.
+      const rateLimited = () => {
+        if (this.ready || limits >= 3) return fail(limitReached);
+        if (this.turn) this.status("Gemini Live is rate limited. Retrying…");
+        const wait = this.backoff * 2 ** limits * (0.5 + Math.random() / 2);
+        reopen(wait, retry, limits + 1);
       };
       let opened = false;
       ws.on("open", () => {
@@ -250,12 +261,12 @@ class Gemini {
         res.resume();
         if (!current()) return;
         if (retry && res.statusCode === 503) return retryHandshake();
+        if (res.statusCode === 429) return rateLimited();
         fail(
           {
             401: "Check your Gemini Live provider key.",
             402: "OpenRouter needs more credits.",
             403: "Check your API key and access to this Live model.",
-            429: limitReached,
             503: "Gemini Live is temporarily unavailable. Try again shortly.",
           }[res.statusCode] ||
             "Gemini Live refused the connection (" + res.statusCode + ").",
@@ -267,7 +278,11 @@ class Gemini {
           const message = googleLocationError(reason?.toString());
           if (message) return fail(this.tr?.(message) ?? message);
         }
-        fail(ending(code, String(reason ?? ""), this.model));
+        const why = String(reason ?? "");
+        // Waiting can't refill an account that ran out of credits.
+        if (!this.ready && usedUp(why) && !/402|credits/i.test(why))
+          return rateLimited();
+        fail(ending(code, why, this.model));
       });
       ws.on("message", (data) => {
         if (!current()) return;
@@ -277,7 +292,7 @@ class Gemini {
         } catch {
           return fail("Invalid Gemini Live message.");
         }
-        if (event.error) return fail(event.limit ? limitReached : stopped);
+        if (event.error) return event.limit ? rateLimited() : fail(stopped);
         if (event.setup) return setup();
         if (event.ready && !this.ready) {
           clearTimeout(this.timeout);
@@ -291,6 +306,7 @@ class Gemini {
             this.displayVersion,
           );
           if (this.streaming) this.startVideo();
+          if (limits && this.turn) this.status("Thinking…");
           resolve();
           return;
         }
